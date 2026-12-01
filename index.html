@@ -61,6 +61,14 @@
           <button type="button" role="tab" class="tab-btn" id="tab-btn-schedule" aria-selected="false" aria-controls="panel-schedule">Schedule</button>
           <button type="button" role="tab" class="tab-btn" id="tab-btn-courses" aria-selected="false" aria-controls="panel-courses">Courses</button>
           <button type="button" role="tab" class="tab-btn" id="tab-btn-archive" aria-selected="false" aria-controls="panel-archive">Archive <span id="archive-tab-count" class="tab-count-badge" style="display: none;">0</span></button>
+          <button type="button" role="tab" class="tab-btn tab-btn-guide" id="tab-btn-guide" aria-selected="false" aria-controls="panel-guide" aria-label="Guide" title="Guide">
+            <svg class="tab-guide-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="tab-guide-text">Guide</span>
+          </button>
         </nav>
       </div>
       <div class="top-bar-actions">
@@ -326,6 +334,11 @@
         <!-- Archived List Grouped By Course -->
         <div id="archive-list" class="archive-groups-container"></div>
       </div>
+    </div>
+
+    <!-- Tab Panel 5: Guide & Help -->
+    <div id="panel-guide" role="tabpanel" aria-labelledby="tab-btn-guide" style="display: none;">
+      <div id="guide-tab-content" class="guide-container"></div>
     </div>
 
   </div>
@@ -723,6 +736,34 @@
     </div>
   </dialog>
 
+  <!-- Native Modal Dialog for Welcome Popup (New & Returning Users) -->
+  <dialog id="welcome-dialog" class="modal-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-heading">
+    <div class="welcome-glow" aria-hidden="true"></div>
+    <div class="welcome-card-inner" id="welcome-card-inner"></div>
+  </dialog>
+
+  <!-- Native Modal Dialog for Step-by-Step Populi Import Guide -->
+  <dialog id="import-guide-dialog" class="modal-dialog import-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="import-guide-heading">
+    <div class="dialog-content import-guide-content">
+      <div class="dialog-header">
+        <div>
+          <h2 class="dialog-title" id="import-guide-heading">How to Import from Populi</h2>
+          <p class="import-guide-step-counter" id="import-guide-step-counter">Step 1 of 6</p>
+        </div>
+        <button type="button" class="dialog-close-btn" id="import-guide-close-btn" aria-label="Close import guide">&times;</button>
+      </div>
+      <div class="dialog-body import-guide-body">
+        <div class="import-guide-progress-dots" id="import-guide-dots" role="group" aria-label="Import guide steps"></div>
+        <div class="import-guide-stage" id="import-guide-stage" aria-live="polite" aria-atomic="true"></div>
+        <p class="import-guide-disclaimer">Exact button or menu wording in Populi may differ slightly.</p>
+      </div>
+      <div class="dialog-footer import-guide-footer">
+        <button type="button" class="btn-secondary" id="import-guide-back-btn">Back</button>
+        <button type="button" class="btn-primary" id="import-guide-next-btn">Next</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Floating Toast Notification for Cloud Sync & Auth status -->
   <div id="auth-toast" class="auth-toast" style="display: none;" role="status" aria-live="polite"></div>
 
@@ -761,6 +802,8 @@
   <script src="themes.js"></script>
   <script src="game.js"></script>
   <script src="pwa.js"></script>
+  <script src="guide.js"></script>
+  <script src="welcome.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

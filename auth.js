@@ -219,6 +219,9 @@ async function handleFirstSignInCheck(user) {
   } catch (err) {
     console.error("Error during initial cloud data check:", err);
     startCloudSubscription(user.uid);
+    if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
+      try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
+    }
   }
 }
 
@@ -287,6 +290,9 @@ function startCloudSubscription(uid) {
       if (typeof applyCloudDataUpdate === "function") {
         applyCloudDataUpdate(data);
       }
+      if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
+        try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
+      }
     },
     err => {
       console.error("Real-time cloud sync error:", err);
@@ -294,6 +300,9 @@ function startCloudSubscription(uid) {
         showAuthToast("Firestore Permission Denied: Unable to read cloud data for this account.", "error", 7000);
       } else {
         showAuthToast("Cloud connection error. Working offline.", "error");
+      }
+      if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
+        try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
       }
     }
   );
@@ -375,6 +384,10 @@ function initAuthSystem() {
         setStorageUser(user);
       }
       updateAuthHeaderUI(user);
+
+      if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyAuthState === "function") {
+        try { window.PopuliWelcome.notifyAuthState(user); } catch (e) {}
+      }
 
       if (user) {
         await handleFirstSignInCheck(user);

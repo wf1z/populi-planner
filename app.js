@@ -988,7 +988,7 @@ function processCalendarText(rawText) {
   }
 }
 
-// Switches between the Planner, Schedule, Courses, and Archive tabs and toggles views and action buttons.
+// Switches between the Planner, Schedule, Courses, Archive, and Guide tabs and toggles views and action buttons.
 function switchTab(tabName) {
   currentActiveTab = tabName;
 
@@ -996,11 +996,13 @@ function switchTab(tabName) {
   const scheduleTab = document.getElementById("tab-btn-schedule");
   const coursesTab = document.getElementById("tab-btn-courses");
   const archiveTab = document.getElementById("tab-btn-archive");
+  const guideTab = document.getElementById("tab-btn-guide");
 
   const plannerPanel = document.getElementById("panel-planner");
   const schedulePanel = document.getElementById("panel-schedule");
   const coursesPanel = document.getElementById("panel-courses");
   const archivePanel = document.getElementById("panel-archive");
+  const guidePanel = document.getElementById("panel-guide");
 
   const topActionBtn = document.getElementById("top-action-btn");
 
@@ -1009,11 +1011,13 @@ function switchTab(tabName) {
     if (scheduleTab) scheduleTab.setAttribute("aria-selected", "false");
     if (coursesTab) coursesTab.setAttribute("aria-selected", "false");
     if (archiveTab) archiveTab.setAttribute("aria-selected", "false");
+    if (guideTab) guideTab.setAttribute("aria-selected", "false");
 
     if (plannerPanel) plannerPanel.style.display = "block";
     if (schedulePanel) schedulePanel.style.display = "none";
     if (coursesPanel) coursesPanel.style.display = "none";
     if (archivePanel) archivePanel.style.display = "none";
+    if (guidePanel) guidePanel.style.display = "none";
 
     topActionBtn.style.display = "inline-block";
     topActionBtn.textContent = "+ Add assignment";
@@ -1022,11 +1026,13 @@ function switchTab(tabName) {
     if (scheduleTab) scheduleTab.setAttribute("aria-selected", "true");
     if (coursesTab) coursesTab.setAttribute("aria-selected", "false");
     if (archiveTab) archiveTab.setAttribute("aria-selected", "false");
+    if (guideTab) guideTab.setAttribute("aria-selected", "false");
 
     if (plannerPanel) plannerPanel.style.display = "none";
     if (schedulePanel) schedulePanel.style.display = "block";
     if (coursesPanel) coursesPanel.style.display = "none";
     if (archivePanel) archivePanel.style.display = "none";
+    if (guidePanel) guidePanel.style.display = "none";
 
     topActionBtn.style.display = "inline-block";
     topActionBtn.textContent = "+ Add class";
@@ -1035,11 +1041,13 @@ function switchTab(tabName) {
     if (scheduleTab) scheduleTab.setAttribute("aria-selected", "false");
     if (coursesTab) coursesTab.setAttribute("aria-selected", "true");
     if (archiveTab) archiveTab.setAttribute("aria-selected", "false");
+    if (guideTab) guideTab.setAttribute("aria-selected", "false");
 
     if (plannerPanel) plannerPanel.style.display = "none";
     if (schedulePanel) schedulePanel.style.display = "none";
     if (coursesPanel) coursesPanel.style.display = "block";
     if (archivePanel) archivePanel.style.display = "none";
+    if (guidePanel) guidePanel.style.display = "none";
 
     topActionBtn.style.display = "inline-block";
     topActionBtn.textContent = "+ Add course";
@@ -1048,20 +1056,43 @@ function switchTab(tabName) {
     if (scheduleTab) scheduleTab.setAttribute("aria-selected", "false");
     if (coursesTab) coursesTab.setAttribute("aria-selected", "false");
     if (archiveTab) archiveTab.setAttribute("aria-selected", "true");
+    if (guideTab) guideTab.setAttribute("aria-selected", "false");
 
     if (plannerPanel) plannerPanel.style.display = "none";
     if (schedulePanel) schedulePanel.style.display = "none";
     if (coursesPanel) coursesPanel.style.display = "none";
     if (archivePanel) archivePanel.style.display = "block";
+    if (guidePanel) guidePanel.style.display = "none";
 
     topActionBtn.style.display = "none";
     if (typeof window.renderArchiveTab === "function") {
       window.renderArchiveTab();
     }
+  } else if (tabName === "guide") {
+    if (plannerTab) plannerTab.setAttribute("aria-selected", "false");
+    if (scheduleTab) scheduleTab.setAttribute("aria-selected", "false");
+    if (coursesTab) coursesTab.setAttribute("aria-selected", "false");
+    if (archiveTab) archiveTab.setAttribute("aria-selected", "false");
+    if (guideTab) guideTab.setAttribute("aria-selected", "true");
+
+    if (plannerPanel) plannerPanel.style.display = "none";
+    if (schedulePanel) schedulePanel.style.display = "none";
+    if (coursesPanel) coursesPanel.style.display = "none";
+    if (archivePanel) archivePanel.style.display = "none";
+    if (guidePanel) guidePanel.style.display = "block";
+
+    topActionBtn.style.display = "none";
+    if (window.PopuliGuide && typeof window.PopuliGuide.renderGuideTab === "function") {
+      try {
+        window.PopuliGuide.renderGuideTab();
+      } catch (guideErr) {
+        console.error("Failed to render PopuliGuide tab:", guideErr);
+      }
+    }
   }
 
   // Manage short fade between panels (Respects prefers-reduced-motion)
-  const allPanels = [plannerPanel, schedulePanel, coursesPanel, archivePanel];
+  const allPanels = [plannerPanel, schedulePanel, coursesPanel, archivePanel, guidePanel];
   allPanels.forEach(p => {
     if (p) p.classList.remove("is-active-tab");
   });
@@ -1071,6 +1102,7 @@ function switchTab(tabName) {
   else if (tabName === "schedule") activePanel = schedulePanel;
   else if (tabName === "courses") activePanel = coursesPanel;
   else if (tabName === "archive") activePanel = archivePanel;
+  else if (tabName === "guide") activePanel = guidePanel;
 
   if (activePanel) {
     const isReduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1383,8 +1415,9 @@ function renderApp() {
   }
 }
 
-// Expose renderApp globally so other modules can trigger unified redraws.
+// Expose renderApp and openCalendarDialog globally so other modules can trigger unified actions.
 window.renderApp = renderApp;
+window.openCalendarDialog = openCalendarDialog;
 
 // Connects toolbar, forms, modals, tabs, and initiates first render.
 document.addEventListener("DOMContentLoaded", function () {
@@ -1428,6 +1461,8 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("tab-btn-courses").addEventListener("click", () => switchTab("courses"));
   const tabBtnArchive = document.getElementById("tab-btn-archive");
   if (tabBtnArchive) tabBtnArchive.addEventListener("click", () => switchTab("archive"));
+  const tabBtnGuide = document.getElementById("tab-btn-guide");
+  if (tabBtnGuide) tabBtnGuide.addEventListener("click", () => switchTab("guide"));
 
   // Top action button (+ Add assignment, + Add class, or + Add course)
   document.getElementById("top-action-btn").addEventListener("click", function () {
@@ -1746,4 +1781,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // First initial render
   renderApp();
+
+  // Safely initialize Guide tab & Import Guide modal
+  if (window.PopuliGuide && typeof window.PopuliGuide.init === "function") {
+    try {
+      window.PopuliGuide.init();
+    } catch (guideErr) {
+      console.error("Failed to initialize PopuliGuide:", guideErr);
+    }
+  }
+
+  // Safely initialize Welcome popup (auto-shows at most once per day after data/auth check)
+  if (window.PopuliWelcome && typeof window.PopuliWelcome.init === "function") {
+    try {
+      window.PopuliWelcome.init();
+    } catch (welcomeErr) {
+      console.error("Failed to initialize PopuliWelcome:", welcomeErr);
+    }
+  }
 });

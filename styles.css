@@ -3456,6 +3456,26 @@ dialog.modal-dialog[open]::backdrop {
     min-height: 44px;
     flex: 1 1 auto;
   }
+  .tab-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 0.78rem;
+  }
+  .tab-guide-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .tab-guide-icon {
+    display: none;
+  }
+  .tab-btn {
+    font-size: 0.75rem;
+    padding: 0 3px;
+  }
 }
 
 /* ==========================================================================
@@ -4232,8 +4252,551 @@ dialog.theme-picker-dialog::backdrop {
   .game-levelup-toast.is-sliding-in,
   .pwa-update-toast,
   .pwa-update-toast.is-sliding-in,
-  .offline-banner {
+  .offline-banner,
+  dialog.welcome-dialog.is-opening,
+  dialog.welcome-dialog.is-opening::backdrop,
+  .welcome-glow,
+  .welcome-stagger,
+  .welcome-dialog.is-opening .welcome-stagger,
+  .import-guide-dot {
     animation: none !important;
     transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   WELCOME POPUP (Returning Daily Check-In & New User Onboarding)
+   ========================================================================== */
+.tab-btn-guide {
+  gap: 5px;
+}
+
+.tab-guide-icon {
+  flex-shrink: 0;
+}
+
+dialog.welcome-dialog {
+  width: min(440px, calc(100vw - 32px));
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+dialog.welcome-dialog::backdrop {
+  background-color: var(--backdrop);
+  backdrop-filter: blur(3px);
+}
+
+.welcome-glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle at 50% 20%, var(--accent), transparent 68%);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+  animation: welcome-breathe 6s ease-in-out infinite;
+}
+
+.welcome-card-inner {
+  position: relative;
+  z-index: 1;
+  padding: 28px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+  align-items: center;
+}
+
+.welcome-eyebrow {
+  margin: 0 0 4px 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.welcome-heading {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.welcome-summary {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  max-width: 36ch;
+}
+
+.welcome-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.welcome-begin-btn {
+  min-width: 140px;
+  min-height: 44px;
+  padding: 0 24px;
+}
+
+.welcome-new-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.welcome-import-btn,
+.welcome-self-btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+.welcome-dont-show {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.welcome-dont-show input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.welcome-dont-show:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes welcome-backdrop-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes welcome-card-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcome-child-stagger {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcome-breathe {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.36;
+    transform: scale(1.04);
+  }
+}
+
+dialog.welcome-dialog.is-opening {
+  animation: welcome-card-drift 700ms ease-out both;
+}
+
+dialog.welcome-dialog.is-opening::backdrop {
+  animation: welcome-backdrop-fade 700ms ease-out both;
+}
+
+dialog.welcome-dialog.is-opening .welcome-stagger {
+  animation: welcome-child-stagger 520ms ease-out both;
+}
+
+dialog.welcome-dialog.is-opening .welcome-stagger-1 { animation-delay: 80ms; }
+dialog.welcome-dialog.is-opening .welcome-stagger-2 { animation-delay: 160ms; }
+dialog.welcome-dialog.is-opening .welcome-stagger-3 { animation-delay: 240ms; }
+dialog.welcome-dialog.is-opening .welcome-stagger-4 { animation-delay: 320ms; }
+
+/* ==========================================================================
+   STEP-BY-STEP IMPORT GUIDE DIALOG
+   ========================================================================== */
+dialog.import-guide-dialog {
+  width: min(520px, calc(100vw - 24px));
+}
+
+.import-guide-step-counter {
+  margin: 2px 0 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.import-guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.import-guide-progress-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.import-guide-dot {
+  width: 28px;
+  height: 10px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.import-guide-dot.is-completed {
+  background-color: var(--accent-subtle);
+  border-color: var(--accent);
+}
+
+.import-guide-dot.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.1);
+}
+
+.import-guide-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.import-guide-stage {
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.import-guide-step-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.import-guide-step-body {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.import-guide-callout {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.import-guide-warning {
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+}
+
+.import-guide-tip {
+  background-color: var(--accent-subtle);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.import-guide-action-wrap {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+
+.import-guide-launch-btn {
+  min-height: 44px;
+}
+
+.import-guide-disclaimer {
+  margin: 4px 0 0 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.import-guide-footer {
+  justify-content: space-between;
+}
+
+/* Mock Populi Subscribe Box (Privacy-Safe Placeholder) */
+.fake-subscribe-box {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fake-subscribe-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fake-subscribe-gear {
+  color: var(--accent-text);
+}
+
+.fake-subscribe-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.fake-subscribe-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fake-subscribe-url-wrap {
+  flex: 1;
+  min-width: 0;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  overflow: hidden;
+}
+
+.fake-subscribe-url {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  filter: blur(2.5px);
+  user-select: none;
+}
+
+.fake-subscribe-copy-pill {
+  padding: 6px 10px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.fake-subscribe-caption {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* ==========================================================================
+   GUIDE TAB (#panel-guide)
+   ========================================================================== */
+.guide-container {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.guide-hero-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.guide-hero-title {
+  margin: 0 0 6px 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.guide-hero-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.guide-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.guide-link-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guide-link-btn:hover {
+  background-color: var(--accent-subtle);
+}
+
+.guide-link-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.guide-sections-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.guide-section {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.guide-section-summary {
+  padding: 14px var(--space-md);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.guide-section-summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-section-summary::after {
+  content: '+';
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  line-height: 1;
+}
+
+.guide-section[open] > .guide-section-summary::after {
+  content: '\2212';
+}
+
+.guide-section-summary:hover {
+  background-color: var(--surface-subtle);
+}
+
+.guide-section-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.guide-section-body {
+  padding: 0 var(--space-md) var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.guide-section-body p {
+  margin: 12px 0 0 0;
+}
+
+.guide-section-body strong {
+  color: var(--text);
+}
+
+.guide-section-body code {
+  background-color: var(--surface-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.86em;
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .guide-hero-card {
+    padding: var(--space-md);
+  }
+  .guide-hero-actions .btn-primary,
+  .guide-hero-actions .guide-link-btn {
+    min-height: 44px;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+  .welcome-card-inner {
+    padding: 22px 18px 18px;
+  }
+  .import-guide-dot {
+    width: 24px;
   }
 }
