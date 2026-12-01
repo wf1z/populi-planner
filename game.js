@@ -109,6 +109,8 @@
   // UI & LEVEL-UP CELEBRATION STATE
   // ------------------------------------------------------------------------
   let lastRecordedLevel = null;
+  let previousTotalXp = null;
+  let previousLevelXp = 0;
   let levelUpToastTimeout = null;
 
   function showLevelUpCelebration(newLevel) {
@@ -189,7 +191,17 @@
       xpTitle.textContent = `Level ${progress.level}`;
     }
     if (xpFraction) {
-      xpFraction.textContent = `${progress.currentLevelXp} / ${progress.nextLevelXp} XP`;
+      const xpIncreased = previousTotalXp !== null && progress.totalXp > previousTotalXp;
+      if (xpIncreased && window.PopuliMotion && typeof window.PopuliMotion.animateXpCounter === 'function') {
+        const startCount = (lastRecordedLevel === progress.level) ? previousLevelXp : 0;
+        try {
+          window.PopuliMotion.animateXpCounter(xpFraction, startCount, progress.currentLevelXp, progress.nextLevelXp);
+        } catch (motionErr) {
+          xpFraction.textContent = `${progress.currentLevelXp} / ${progress.nextLevelXp} XP`;
+        }
+      } else {
+        xpFraction.textContent = `${progress.currentLevelXp} / ${progress.nextLevelXp} XP`;
+      }
     }
     if (xpTrack) {
       xpTrack.setAttribute('aria-valuenow', String(progress.currentLevelXp));
@@ -198,7 +210,10 @@
       xpTrack.setAttribute('aria-valuetext', `Level ${progress.level}, ${progress.currentLevelXp} of ${progress.nextLevelXp} XP (${progress.percent}%)`);
     }
     if (xpFill) {
-      xpFill.style.width = `${progress.percent}%`;
+      const scaleVal = progress.nextLevelXp > 0
+        ? Math.max(0, Math.min(1, progress.currentLevelXp / progress.nextLevelXp))
+        : 0;
+      xpFill.style.transform = `scaleX(${scaleVal})`;
     }
 
     // 3. Level-up trigger: ONLY when level actually increases during session,
@@ -207,6 +222,8 @@
       showLevelUpCelebration(progress.level);
     }
     lastRecordedLevel = progress.level;
+    previousTotalXp = progress.totalXp;
+    previousLevelXp = progress.currentLevelXp;
 
     return progress;
   }

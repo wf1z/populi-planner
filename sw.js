@@ -4,7 +4,7 @@
 // Never caches Firestore / Firebase Auth / Google APIs.
 // ============================================================================
 
-const CACHE_NAME = 'populi-cache-v2';
+const CACHE_NAME = 'populi-cache-v4';
 
 // Static app shell resources to pre-cache on install for offline boot
 const PRECACHE_RESOURCES = [
@@ -19,6 +19,7 @@ const PRECACHE_RESOURCES = [
   './pwa.js',
   './guide.js',
   './welcome.js',
+  './motion.js',
   './storage.js',
   './courses.js',
   './schedule.js',

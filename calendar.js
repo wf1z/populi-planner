@@ -124,7 +124,28 @@ function renderSelectedDayPanel(dateKey, assignmentsMap) {
     checkbox.checked = Boolean(assignment.planned);
     checkbox.setAttribute("aria-label", `Mark ${assignment.title} as planned`);
     checkbox.addEventListener("change", function () {
+      const isChecked = checkbox.checked;
+      let prevXp = 0;
+      if (window.PopuliGame && typeof window.PopuliGame.computeProgress === "function") {
+        try {
+          prevXp = window.PopuliGame.computeProgress(getStoredAssignments()).totalXp;
+        } catch (e) {}
+      }
+
       toggleAssignmentPlanned(assignment.id);
+
+      let nextProgress = null;
+      if (window.PopuliGame && typeof window.PopuliGame.updateUI === "function") {
+        try {
+          nextProgress = window.PopuliGame.updateUI(getStoredAssignments());
+        } catch (e) {}
+      }
+      if (isChecked && nextProgress && nextProgress.totalXp > prevXp && window.PopuliMotion && typeof window.PopuliMotion.spawnXpFloat === "function") {
+        try {
+          window.PopuliMotion.spawnXpFloat(checkbox, nextProgress.totalXp - prevXp);
+        } catch (e) {}
+      }
+
       if (typeof window.renderApp === "function") {
         window.renderApp();
       }
@@ -161,7 +182,23 @@ function renderCalendar(filteredAssignments) {
   const monthTitle = document.getElementById("calendar-month-title");
   if (!calendarContainer || !monthTitle) return;
 
-  monthTitle.textContent = formatMonthYearHeader(currentViewYear, currentViewMonth);
+  const nextMonthText = formatMonthYearHeader(currentViewYear, currentViewMonth);
+  if (window.PopuliMotion && typeof window.PopuliMotion.crossFadeCalendarMonth === "function") {
+    try {
+      window.PopuliMotion.crossFadeCalendarMonth(monthTitle, nextMonthText);
+    } catch (e) {
+      monthTitle.textContent = nextMonthText;
+    }
+  } else {
+    monthTitle.textContent = nextMonthText;
+  }
+
+  let shouldAnimateSelectedRing = false;
+  if (window.PopuliMotion && typeof window.PopuliMotion.consumeSelectedDateAnimation === "function") {
+    try {
+      shouldAnimateSelectedRing = window.PopuliMotion.consumeSelectedDateAnimation(selectedDateKey);
+    } catch (e) {}
+  }
 
   const assignmentsMap = groupAssignmentsByDate(filteredAssignments);
   const calendarDays = getCalendarDays(currentViewYear, currentViewMonth);
@@ -188,6 +225,9 @@ function renderCalendar(filteredAssignments) {
 
     if (cell.dateKey === selectedDateKey) {
       dayBtn.classList.add("is-selected");
+      if (shouldAnimateSelectedRing) {
+        dayBtn.classList.add("is-newly-selected");
+      }
       dayBtn.setAttribute("aria-pressed", "true");
     } else {
       dayBtn.setAttribute("aria-pressed", "false");

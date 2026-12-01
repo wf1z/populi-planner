@@ -90,6 +90,12 @@
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 36px;
+
+  /* Shared Motion Tokens */
+  --motion-fast: 120ms;
+  --motion-med: 220ms;
+  --motion-slow: 300ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ==========================================================================
@@ -801,6 +807,7 @@ body {
 }
 
 .top-bar-tabs {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -820,7 +827,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: all 0.15s ease;
+  transition: color var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
 }
 
 .tab-btn:hover {
@@ -831,6 +838,28 @@ body {
   color: var(--text-main);
   border-bottom-color: var(--primary);
   font-weight: 700;
+}
+
+.top-bar-tabs.has-tab-underline .tab-btn[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+
+.tab-underline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--tab-underline-width, 0px);
+  height: 3px;
+  background-color: var(--accent);
+  border-radius: var(--radius-full);
+  transform: translateX(var(--tab-underline-x, 0px));
+  pointer-events: none;
+  opacity: 0;
+  transition: transform var(--motion-med) var(--ease), width var(--motion-med) var(--ease), opacity var(--motion-fast) var(--ease);
+}
+
+.tab-underline.is-no-transition {
+  transition: none !important;
 }
 
 .top-bar-actions {
@@ -982,17 +1011,17 @@ body {
 }
 
 .weekly-progress-fill {
+  width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--accent-hover) 0%, var(--accent) 100%);
   border-radius: var(--radius-full);
-  transition: width 300ms ease;
-  width: 0%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--motion-slow) var(--ease);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .weekly-progress-fill {
-    transition: none;
-  }
+.weekly-progress-fill.is-no-transition {
+  transition: none !important;
 }
 
 @media (max-width: 600px) {
@@ -1114,11 +1143,13 @@ body {
 }
 
 .game-xp-fill {
+  width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
   border-radius: var(--radius-full);
-  transition: width 300ms ease;
-  width: 0%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--motion-slow) var(--ease);
 }
 
 /* Level-Up Celebration Toast */
@@ -1614,9 +1645,36 @@ dialog.modal-dialog[open]::backdrop {
 }
 
 .calendar-month-title {
+  position: relative;
+  display: inline-block;
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--text-main);
+  min-height: 1.3em;
+}
+
+.calendar-month-incoming {
+  display: inline-block;
+  animation: cal-month-in var(--motion-med) var(--ease) both;
+}
+
+.calendar-month-outgoing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cal-month-out var(--motion-fast) var(--ease) both;
+}
+
+@keyframes cal-month-in {
+  0% { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cal-month-out {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-3px); }
 }
 
 .calendar-nav-buttons {
@@ -1679,13 +1737,17 @@ dialog.modal-dialog[open]::backdrop {
   font-family: inherit;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
   position: relative;
 }
 
-.calendar-day:hover {
-  background-color: var(--input-bg);
-  border-color: var(--card-border);
+@media (hover: hover) {
+  .calendar-day:hover {
+    background-color: var(--input-bg);
+    border-color: var(--card-border);
+    transform: scale(1.05);
+    z-index: 1;
+  }
 }
 
 .calendar-day-other-month {
@@ -1701,7 +1763,25 @@ dialog.modal-dialog[open]::backdrop {
 .calendar-day.is-selected {
   background-color: var(--input-bg);
   border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.calendar-day.is-selected::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--accent-subtle);
+  pointer-events: none;
+  opacity: 1;
+}
+
+.calendar-day.is-selected.is-newly-selected::after {
+  animation: cal-ring-fade-in var(--motion-med) var(--ease) both;
+}
+
+@keyframes cal-ring-fade-in {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 .calendar-day-num {
@@ -3936,15 +4016,6 @@ html.theme-transitioning *::after {
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, outline-color 200ms ease !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.theme-transitioning,
-  html.theme-transitioning *,
-  html.theme-transitioning *::before,
-  html.theme-transitioning *::after {
-    transition: none !important;
-  }
-}
-
 /* Palette Icon Button in Top Bar */
 .btn-theme-picker {
   display: inline-flex;
@@ -4214,55 +4285,6 @@ dialog.theme-picker-dialog::backdrop {
   .btn-theme-picker {
     width: 32px;
     height: 32px;
-  }
-}
-
-/* ==========================================================================
-   PREFERS-REDUCED-MOTION (Accessibility)
-   Disables or eliminates all animation durations and transitions
-   ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  .planned-checkbox,
-  .planned-checkbox.is-popping,
-  .assignment-card,
-  .assignment-card.is-planned,
-  .assignment-card.is-planned .card-title::after,
-  .card-title,
-  .card-title::after,
-  .assignment-card.card-anim-archive,
-  .archive-card.card-anim-archive,
-  .assignment-card.is-entering,
-  .archive-card.is-entering,
-  [role="tabpanel"],
-  [role="tabpanel"].is-active-tab,
-  dialog.modal-dialog[open],
-  dialog.modal-dialog[open]::backdrop,
-  .undo-toast,
-  .undo-toast.is-sliding-in,
-  .weekly-progress-card,
-  .weekly-progress-card.is-celebrating,
-  .weekly-progress-card.is-celebrating::after,
-  .weekly-progress-fill,
-  .user-level-badge,
-  .user-level-badge.is-leveling-up,
-  .game-xp-card,
-  .game-xp-card.is-leveling-up,
-  .game-xp-fill,
-  .game-levelup-toast,
-  .game-levelup-toast.is-sliding-in,
-  .pwa-update-toast,
-  .pwa-update-toast.is-sliding-in,
-  .offline-banner,
-  dialog.welcome-dialog.is-opening,
-  dialog.welcome-dialog.is-opening::backdrop,
-  .welcome-glow,
-  .welcome-stagger,
-  .welcome-dialog.is-opening .welcome-stagger,
-  .import-guide-dot {
-    animation: none !important;
-    transition: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }
 
@@ -4798,5 +4820,381 @@ dialog.import-guide-dialog {
   }
   .import-guide-dot {
     width: 24px;
+  }
+}
+
+/* ==========================================================================
+   BATCH 2 MOTION SYSTEM (GPU transform / opacity / color / shadow only)
+   ========================================================================== */
+
+/* 1a. Button active press scale & transition */
+.btn-primary,
+.btn-secondary,
+.btn-top-add,
+.btn-theme-picker,
+.btn-cal-nav,
+.btn-card-action,
+.btn-empty-add,
+.btn-tool,
+.btn-undo,
+.btn-pwa-refresh,
+.btn-google-signin,
+.btn-signout,
+.guide-link-btn {
+  transition:
+    transform var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
+}
+
+.btn-primary:not(:disabled):active,
+.btn-secondary:not(:disabled):active,
+.btn-top-add:not(:disabled):active,
+.btn-theme-picker:not(:disabled):active,
+.btn-cal-nav:not(:disabled):active,
+.btn-card-action:not(:disabled):active,
+.btn-empty-add:not(:disabled):active,
+.btn-tool:not(:disabled):active,
+.btn-undo:not(:disabled):active,
+.btn-pwa-refresh:not(:disabled):active,
+.btn-google-signin:not(:disabled):active,
+.btn-signout:not(:disabled):active,
+.guide-link-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* 1b. Cards lift 2px with soft shadow on hover (hover-capable pointers only) */
+.assignment-card,
+.course-card,
+.archive-card,
+.guide-section {
+  transition:
+    transform var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    background-color var(--motion-med) var(--ease),
+    opacity var(--motion-med) var(--ease);
+}
+
+@media (hover: hover) {
+  .assignment-card:not(.is-planned):hover,
+  .course-card:hover,
+  .archive-card:hover,
+  .guide-section:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow), 0 6px 14px var(--accent-subtle);
+  }
+}
+
+/* 1c. Smooth focus ring fade-in */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+/* 2. Card entrance stagger (first 8 cards on first load / tab switch) */
+@keyframes motion-card-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.is-motion-entering {
+  animation: motion-card-rise var(--motion-med) var(--ease) both;
+  animation-delay: var(--motion-delay, 0ms);
+}
+
+/* 3. "+10 XP" Floating Label */
+@keyframes xp-float-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -24px);
+  }
+}
+
+.xp-float-label {
+  position: fixed;
+  z-index: 900;
+  pointer-events: none;
+  user-select: none;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent-text);
+  background-color: var(--surface);
+  border: 1px solid var(--accent);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--card-shadow);
+  white-space: nowrap;
+  animation: xp-float-rise 600ms var(--ease) forwards;
+}
+
+/* 8. Guide Tab Accordions (opacity + transform only, no height animation) */
+@keyframes guide-accordion-open {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes guide-accordion-close {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.guide-section[open] > .guide-section-body {
+  animation: guide-accordion-open var(--motion-med) var(--ease) both;
+}
+
+.guide-section.is-closing > .guide-section-body {
+  animation: guide-accordion-close var(--motion-fast) var(--ease) both;
+}
+
+.guide-section-summary::after {
+  transition: transform var(--motion-fast) var(--ease);
+}
+
+.guide-section[open]:not(.is-closing) > .guide-section-summary::after {
+  transform: rotate(180deg);
+}
+
+/* 9. Loading Skeleton (> 300ms cloud load) */
+.cloud-loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--card-shadow);
+}
+
+.skeleton-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--accent-subtle) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-subtle);
+}
+
+.skeleton-line-short {
+  width: 28%;
+  height: 10px;
+}
+
+.skeleton-line-long {
+  width: 78%;
+  height: 16px;
+}
+
+.skeleton-line-med {
+  width: 46%;
+}
+
+@keyframes skeleton-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes skeleton-resolve-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+#main-content.is-skeleton-resolved {
+  animation: skeleton-resolve-fade var(--motion-med) var(--ease) both;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cloud-fallback-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 10px 14px;
+  margin-bottom: var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--badge-changed-bg);
+  border: 1px solid var(--badge-changed-border);
+  color: var(--badge-changed-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cloud-fallback-dismiss {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.cloud-fallback-dismiss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 11. Empty-State Slow Subtle Float */
+@keyframes empty-state-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.welcome-empty-state h3 {
+  animation: empty-state-float 4.5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   PREFERS-REDUCED-MOTION (Single Unified Accessibility Block)
+   Disables every animation and transition; content appears immediately.
+   Note: stateful scaleX / tab-underline transforms retain their data position
+   without transition instead of forcing transform: none.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after,
+  .weekly-progress-fill,
+  .game-xp-fill,
+  .tab-underline,
+  .btn-primary,
+  .btn-secondary,
+  .btn-top-add,
+  .btn-theme-picker,
+  .btn-cal-nav,
+  .btn-card-action,
+  .btn-empty-add,
+  .btn-tool,
+  .btn-undo,
+  .btn-pwa-refresh,
+  .btn-google-signin,
+  .btn-signout,
+  .guide-link-btn,
+  .assignment-card,
+  .course-card,
+  .archive-card,
+  .guide-section,
+  .guide-section-summary::after,
+  .calendar-day {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .planned-checkbox,
+  .planned-checkbox.is-popping,
+  .assignment-card.is-planned,
+  .assignment-card.is-planned .card-title::after,
+  .card-title,
+  .card-title::after,
+  .assignment-card.card-anim-archive,
+  .archive-card.card-anim-archive,
+  .assignment-card.is-entering,
+  .archive-card.is-entering,
+  .is-motion-entering,
+  [role="tabpanel"],
+  [role="tabpanel"].is-active-tab,
+  dialog.modal-dialog[open],
+  dialog.modal-dialog[open]::backdrop,
+  .undo-toast,
+  .undo-toast.is-sliding-in,
+  .weekly-progress-card,
+  .weekly-progress-card.is-celebrating,
+  .weekly-progress-card.is-celebrating::after,
+  .user-level-badge,
+  .user-level-badge.is-leveling-up,
+  .game-xp-card,
+  .game-xp-card.is-leveling-up,
+  .game-levelup-toast,
+  .game-levelup-toast.is-sliding-in,
+  .pwa-update-toast,
+  .pwa-update-toast.is-sliding-in,
+  .offline-banner,
+  dialog.welcome-dialog.is-opening,
+  dialog.welcome-dialog.is-opening::backdrop,
+  .welcome-glow,
+  .welcome-stagger,
+  .welcome-dialog.is-opening .welcome-stagger,
+  .import-guide-dot,
+  .xp-float-label,
+  .calendar-month-incoming,
+  .calendar-month-outgoing,
+  .calendar-day.is-selected.is-newly-selected::after,
+  .guide-section[open] > .guide-section-body,
+  .guide-section.is-closing > .guide-section-body,
+  .skeleton-card::after,
+  #main-content.is-skeleton-resolved,
+  .sync-status-syncing .sync-dot,
+  .welcome-empty-state h3 {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

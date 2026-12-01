@@ -69,6 +69,7 @@
             </svg>
             <span class="tab-guide-text">Guide</span>
           </button>
+          <span class="tab-underline" id="tab-underline" aria-hidden="true"></span>
         </nav>
       </div>
       <div class="top-bar-actions">
@@ -140,7 +141,7 @@
           <span class="weekly-progress-percent" id="weekly-progress-percent" style="display: none;">0%</span>
         </div>
         <div class="weekly-progress-track" role="progressbar" id="weekly-progress-bar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Weekly assignment progress" style="display: none;">
-          <div class="weekly-progress-fill" id="weekly-progress-fill" style="width: 0%;"></div>
+          <div class="weekly-progress-fill" id="weekly-progress-fill"></div>
         </div>
       </section>
 
@@ -151,10 +152,10 @@
             <span class="game-xp-star" aria-hidden="true">★</span>
             <span class="game-xp-level-title" id="game-xp-level-title">Level 1</span>
           </div>
-          <span class="game-xp-fraction" id="game-xp-fraction">0 / 50 XP</span>
+          <span class="game-xp-fraction" id="game-xp-fraction" aria-live="off">0 / 50 XP</span>
         </div>
         <div class="game-xp-track" role="progressbar" id="game-xp-bar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" aria-label="Level progress" aria-valuetext="Level 1, 0 of 50 XP (0%)">
-          <div class="game-xp-fill" id="game-xp-fill" style="width: 0%;"></div>
+          <div class="game-xp-fill" id="game-xp-fill"></div>
         </div>
       </section>
 
@@ -184,7 +185,33 @@
       <div class="content-layout">
 
         <!-- Left / Main Column: Assignment Sections -->
-        <div class="main-column">
+        <div class="main-column" id="planner-main-column" aria-busy="false">
+          <!-- Visible Cloud Fallback Notice when cloud storage cannot be reached -->
+          <div id="cloud-fallback-notice" class="cloud-fallback-notice" style="display: none;" role="status" aria-live="polite">
+            <span class="cloud-fallback-text" id="cloud-fallback-text">Couldn't reach cloud storage; showing data from this device</span>
+            <button type="button" class="cloud-fallback-dismiss" id="btn-cloud-fallback-dismiss" aria-label="Dismiss notice">&times;</button>
+          </div>
+
+          <!-- Loading Skeleton shown only if cloud loading takes > 300ms -->
+          <div id="cloud-loading-skeleton" class="cloud-loading-skeleton" style="display: none;" role="status" aria-live="polite" aria-busy="true">
+            <span class="sr-only">Loading coursework from cloud storage...</span>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-line-short"></div>
+              <div class="skeleton-line skeleton-line-long"></div>
+              <div class="skeleton-line skeleton-line-med"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-line-short"></div>
+              <div class="skeleton-line skeleton-line-long"></div>
+              <div class="skeleton-line skeleton-line-med"></div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-line-short"></div>
+              <div class="skeleton-line skeleton-line-long"></div>
+              <div class="skeleton-line skeleton-line-med"></div>
+            </div>
+          </div>
+
           <main id="main-content">
             <!-- Section 0: Overdue (Only visible when overdue items exist) -->
             <section class="section section-overdue" id="section-overdue" style="display: none;">
@@ -804,6 +831,7 @@
   <script src="pwa.js"></script>
   <script src="guide.js"></script>
   <script src="welcome.js"></script>
+  <script src="motion.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

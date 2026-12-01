@@ -38,6 +38,7 @@ let lastBulkDeleteFocusedElement = null;
 const enteringAssignmentIds = new Set();
 let pendingRenderAppTimer = null;
 let previousWeeklyProgressPercent = null;
+let previousRenderedTab = null;
 
 function markAssignmentEntering(id) {
   enteringAssignmentIds.add(id);
@@ -172,14 +173,30 @@ function createAssignmentCard(assignment) {
       void checkbox.offsetWidth;
       checkbox.classList.add("is-popping");
       card.classList.toggle("is-planned", isChecked);
+
+      let prevXp = 0;
+      if (window.PopuliGame && typeof window.PopuliGame.computeProgress === "function") {
+        try {
+          prevXp = window.PopuliGame.computeProgress(getStoredAssignments()).totalXp;
+        } catch (gameErr) {}
+      }
+
       toggleAssignmentPlanned(assignment.id);
       updateWeeklyProgressBar();
+
+      let nextProgress = null;
       if (window.PopuliGame && typeof window.PopuliGame.updateUI === "function") {
         try {
-          window.PopuliGame.updateUI(getStoredAssignments());
+          nextProgress = window.PopuliGame.updateUI(getStoredAssignments());
         } catch (gameErr) {
           console.error("Failed to update PopuliGame UI:", gameErr);
         }
+      }
+
+      if (isChecked && nextProgress && nextProgress.totalXp > prevXp && window.PopuliMotion && typeof window.PopuliMotion.spawnXpFloat === "function") {
+        try {
+          window.PopuliMotion.spawnXpFloat(checkbox, nextProgress.totalXp - prevXp);
+        } catch (motionErr) {}
       }
 
       // Instantly update Archive completed button count if visible
@@ -1091,11 +1108,17 @@ function switchTab(tabName) {
     }
   }
 
-  // Manage short fade between panels (Respects prefers-reduced-motion)
+  const isTabSwitch = (previousRenderedTab !== null && previousRenderedTab !== tabName);
+  const isInitialTabRender = (previousRenderedTab === null);
+  previousRenderedTab = tabName;
+
+  // Manage short fade between panels & card stagger only on initial load / tab switches
   const allPanels = [plannerPanel, schedulePanel, coursesPanel, archivePanel, guidePanel];
-  allPanels.forEach(p => {
-    if (p) p.classList.remove("is-active-tab");
-  });
+  if (isTabSwitch) {
+    allPanels.forEach(p => {
+      if (p) p.classList.remove("is-active-tab");
+    });
+  }
 
   let activePanel = null;
   if (tabName === "planner") activePanel = plannerPanel;
@@ -1106,10 +1129,24 @@ function switchTab(tabName) {
 
   if (activePanel) {
     const isReduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!isReduced) {
+    if (isTabSwitch && !isReduced) {
       void activePanel.offsetWidth;
       activePanel.classList.add("is-active-tab");
     }
+    if (window.PopuliMotion && typeof window.PopuliMotion.animateCardEntrance === "function") {
+      try {
+        window.PopuliMotion.animateCardEntrance(activePanel, {
+          isTabSwitch,
+          isInitialLoad: isInitialTabRender
+        });
+      } catch (motionErr) {}
+    }
+  }
+
+  if (window.PopuliMotion && typeof window.PopuliMotion.updateTabUnderline === "function") {
+    try {
+      window.PopuliMotion.updateTabUnderline(tabName, { animate: isTabSwitch });
+    } catch (motionErr) {}
   }
 }
 
@@ -1183,6 +1220,8 @@ function updateWeeklyProgressBar() {
     }
   }
 
+  const isInitialLoad = (previousWeeklyProgressPercent === null);
+
   if (totalDueThisWeek === 0) {
     container.classList.add("is-empty");
     container.classList.remove("is-celebrating");
@@ -1192,7 +1231,15 @@ function updateWeeklyProgressBar() {
       percentEl.textContent = "";
     }
     trackEl.style.display = "none";
-    fillEl.style.width = "0%";
+    if (window.PopuliMotion && typeof window.PopuliMotion.animateWeeklyFill === "function") {
+      try {
+        window.PopuliMotion.animateWeeklyFill(fillEl, 0, isInitialLoad);
+      } catch (motionErr) {
+        fillEl.style.transform = "scaleX(0)";
+      }
+    } else {
+      fillEl.style.transform = "scaleX(0)";
+    }
     trackEl.setAttribute("aria-valuenow", "0");
     trackEl.setAttribute("aria-valuemin", "0");
     trackEl.setAttribute("aria-valuemax", "0");
@@ -1201,13 +1248,22 @@ function updateWeeklyProgressBar() {
   } else {
     container.classList.remove("is-empty");
     const percent = Math.min(100, Math.round((completedThisWeek / totalDueThisWeek) * 100));
+    const scaleVal = Math.max(0, Math.min(1, completedThisWeek / totalDueThisWeek));
     textEl.textContent = `${completedThisWeek} of ${totalDueThisWeek} done this week`;
     if (percentEl) {
       percentEl.style.display = "inline-block";
       percentEl.textContent = `${percent}%`;
     }
     trackEl.style.display = "block";
-    fillEl.style.width = `${percent}%`;
+    if (window.PopuliMotion && typeof window.PopuliMotion.animateWeeklyFill === "function") {
+      try {
+        window.PopuliMotion.animateWeeklyFill(fillEl, scaleVal, isInitialLoad);
+      } catch (motionErr) {
+        fillEl.style.transform = `scaleX(${scaleVal})`;
+      }
+    } else {
+      fillEl.style.transform = `scaleX(${scaleVal})`;
+    }
     trackEl.setAttribute("aria-valuenow", String(completedThisWeek));
     trackEl.setAttribute("aria-valuemin", "0");
     trackEl.setAttribute("aria-valuemax", String(totalDueThisWeek));
@@ -1780,6 +1836,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // First initial render
+  if (window.PopuliMotion && typeof window.PopuliMotion.init === "function") {
+    try {
+      window.PopuliMotion.init();
+    } catch (motionErr) {
+      console.error("Failed to initialize PopuliMotion:", motionErr);
+    }
+  }
   renderApp();
 
   // Safely initialize Guide tab & Import Guide modal

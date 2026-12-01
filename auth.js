@@ -159,6 +159,10 @@ async function handleSignInClick() {
 
 // Handles clicking "Sign out".
 async function handleSignOutClick() {
+  if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+    try { window.PopuliMotion.stopCloudLoading({ reason: "signed_out" }); } catch (e) {}
+  }
+
   if (!window.PlannerFirebase) return;
 
   try {
@@ -175,6 +179,10 @@ async function handleSignOutClick() {
       setStorageUser(null);
     }
 
+    if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+      try { window.PopuliMotion.stopCloudLoading({ reason: "signed_out" }); } catch (e) {}
+    }
+
     showAuthToast("Signed out. Operating in local mode.", "info");
 
     // Redraw application in local guest mode
@@ -183,6 +191,9 @@ async function handleSignOutClick() {
     }
   } catch (err) {
     console.error("Sign-out error:", err);
+    if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+      try { window.PopuliMotion.stopCloudLoading({ reason: "signed_out" }); } catch (e) {}
+    }
     showAuthToast("Error signing out: " + err.message, "error");
   }
 }
@@ -190,6 +201,10 @@ async function handleSignOutClick() {
 // Evaluates cloud data and prompts for local upload on first sign-in if needed.
 async function handleFirstSignInCheck(user) {
   if (!window.PlannerFirebase || !user) return;
+
+  if (window.PopuliMotion && typeof window.PopuliMotion.startCloudLoading === "function") {
+    try { window.PopuliMotion.startCloudLoading(); } catch (e) {}
+  }
 
   try {
     // 1. Check if user already has data in Cloud Firestore
@@ -202,6 +217,18 @@ async function handleFirstSignInCheck(user) {
       return;
     }
 
+    const hadCloudError = typeof window.PlannerFirebase.hadLastCloudCheckError === "function" && window.PlannerFirebase.hadLastCloudCheckError();
+    if (hadCloudError) {
+      // Cloud storage was unreachable or blocked: preserve device/cached data cleanly
+      if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+        try { window.PopuliMotion.stopCloudLoading({ failed: true }); } catch (e) {}
+      }
+      if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
+        try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
+      }
+      return;
+    }
+
     // 2. Cloud is empty: check if user has existing local data on this browser
     const localData = typeof getLocalDataSnapshot === "function" ? getLocalDataSnapshot() : null;
     const totalLocalItems = localData
@@ -209,6 +236,9 @@ async function handleFirstSignInCheck(user) {
       : 0;
 
     if (totalLocalItems > 0) {
+      if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+        try { window.PopuliMotion.stopCloudLoading(); } catch (e) {}
+      }
       // Offer to upload local data to the new cloud account
       promptLocalDataUpload(user, localData);
     } else {
@@ -219,6 +249,9 @@ async function handleFirstSignInCheck(user) {
   } catch (err) {
     console.error("Error during initial cloud data check:", err);
     startCloudSubscription(user.uid);
+    if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+      try { window.PopuliMotion.stopCloudLoading({ failed: true }); } catch (e) {}
+    }
     if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
       try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
     }
@@ -286,9 +319,25 @@ function startCloudSubscription(uid) {
   cloudUnsubscribeFn = window.PlannerFirebase.subscribeToUserData(
     uid,
     data => {
+      const isEmptyPayload = (!data.courses || data.courses.length === 0) &&
+        (!data.assignments || data.assignments.length === 0) &&
+        (!data.classes || data.classes.length === 0);
+      if (data && data._fromCacheOnly && isEmptyPayload) {
+        if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+          try { window.PopuliMotion.stopCloudLoading({ failed: true }); } catch (e) {}
+        }
+        if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
+          try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
+        }
+        return;
+      }
+
       // Deliver updated data to storage layer and trigger seamless redraw
       if (typeof applyCloudDataUpdate === "function") {
         applyCloudDataUpdate(data);
+      }
+      if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+        try { window.PopuliMotion.stopCloudLoading({ failed: false }); } catch (e) {}
       }
       if (window.PopuliWelcome && typeof window.PopuliWelcome.notifyCloudDataReady === "function") {
         try { window.PopuliWelcome.notifyCloudDataReady(); } catch (e) {}
@@ -296,6 +345,9 @@ function startCloudSubscription(uid) {
     },
     err => {
       console.error("Real-time cloud sync error:", err);
+      if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+        try { window.PopuliMotion.stopCloudLoading({ failed: true }); } catch (e) {}
+      }
       if (err && (err.code === "permission-denied" || (err.message && err.message.toLowerCase().includes("permission")))) {
         showAuthToast("Firestore Permission Denied: Unable to read cloud data for this account.", "error", 7000);
       } else {
@@ -392,6 +444,9 @@ function initAuthSystem() {
       if (user) {
         await handleFirstSignInCheck(user);
       } else {
+        if (window.PopuliMotion && typeof window.PopuliMotion.stopCloudLoading === "function") {
+          try { window.PopuliMotion.stopCloudLoading({ reason: "signed_out" }); } catch (e) {}
+        }
         if (typeof cloudUnsubscribeFn === "function") {
           cloudUnsubscribeFn();
           cloudUnsubscribeFn = null;

@@ -341,6 +341,7 @@
   }
 
   function renderGuideTab() {
+    if (guideTabRendered) return;
     const container = document.getElementById('guide-tab-content');
     if (!container) return;
 
@@ -437,6 +438,14 @@
           }
         }
       });
+    }
+
+    if (window.PopuliMotion && typeof window.PopuliMotion.bindAccordionMotion === 'function') {
+      try {
+        container.querySelectorAll('.guide-section').forEach(function (detailsEl) {
+          window.PopuliMotion.bindAccordionMotion(detailsEl);
+        });
+      } catch (motionErr) {}
     }
 
     guideTabRendered = true;
