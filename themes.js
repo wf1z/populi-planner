@@ -814,6 +814,15 @@ function applyTheme(themeId, options = {}) {
     });
   }
 
+  // Update <meta name="theme-color"> to follow active/preview theme
+  if (typeof document !== 'undefined') {
+    const metaThemeColor = document.getElementById('theme-color-meta');
+    if (metaThemeColor && theme.variables) {
+      const color = theme.variables['--bg'] || (theme.preview && theme.preview.bg) || '#1a1215';
+      metaThemeColor.setAttribute('content', color);
+    }
+  }
+
   if (options.save !== false) {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme.id);

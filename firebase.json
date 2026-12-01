@@ -7,7 +7,30 @@
       "**/node_modules/**",
       "README.md",
       "**/*.ics",
-      "populi-backup-*.json"
+      "populi-backup-*.json",
+      "**/scratch/**",
+      "**/*.mjs",
+      "**/chrome-profile/**"
+    ],
+    "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/manifest.webmanifest",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
     ]
   },
   "firestore": {

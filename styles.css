@@ -752,6 +752,10 @@ body {
   max-width: 1100px;
   margin: 0 auto;
   padding: var(--space-md);
+  padding-left: max(var(--space-md), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-md), env(safe-area-inset-right, 0px));
+  padding-bottom: max(var(--space-md), calc(var(--space-md) + env(safe-area-inset-bottom, 0px)));
+  box-sizing: border-box;
 }
 
 /* ==========================================================================
@@ -761,10 +765,14 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  height: var(--topbar-height);
+  height: calc(var(--topbar-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background-color: var(--card-bg);
   border-bottom: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
+  box-sizing: border-box;
 }
 
 .top-bar-inner {
@@ -1116,7 +1124,7 @@ body {
 /* Level-Up Celebration Toast */
 .game-levelup-toast {
   position: fixed;
-  bottom: 24px;
+  bottom: max(24px, calc(16px + env(safe-area-inset-bottom, 0px)));
   left: 50%;
   transform: translateX(-50%);
   background-color: var(--card-bg);
@@ -1205,6 +1213,95 @@ body {
 }
 
 /* ==========================================================================
+   PWA TOAST & OFFLINE BANNER
+   ========================================================================== */
+.pwa-update-toast {
+  position: fixed;
+  bottom: max(24px, calc(16px + env(safe-area-inset-bottom, 0px)));
+  right: 24px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 10px var(--accent);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 300;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  animation: toast-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.btn-pwa-refresh {
+  height: 34px;
+  padding: 0 14px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease;
+}
+
+.btn-pwa-refresh:active {
+  transform: scale(0.96);
+}
+
+.offline-banner {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  background-color: var(--card-bg);
+  border-bottom: 1px solid var(--accent);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 500;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  animation: banner-slide-down 200ms ease-out;
+}
+
+.offline-banner .offline-icon {
+  color: var(--accent-text);
+  font-size: 1rem;
+}
+
+@keyframes banner-slide-down {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .pwa-update-toast {
+    left: 16px;
+    right: 16px;
+    bottom: max(16px, calc(12px + env(safe-area-inset-bottom, 0px)));
+    justify-content: space-between;
+  }
+  .btn-pwa-refresh {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+  .offline-banner {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+}
+
+/* ==========================================================================
    COMPACT COURSE FILTER BAR
    ========================================================================== */
 .compact-filter-bar {
@@ -1246,7 +1343,8 @@ dialog.modal-dialog {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
   color: var(--text-main);
   padding: 0;
-  max-height: 90vh;
+  max-height: 90dvh;
+  max-height: min(90vh, 90dvh);
   width: min(540px, calc(100vw - 32px));
   margin: auto;
   overflow: hidden;
@@ -3102,7 +3200,7 @@ dialog.modal-dialog[open]::backdrop {
 
 .undo-toast {
   position: fixed;
-  bottom: 24px;
+  bottom: max(24px, calc(16px + env(safe-area-inset-bottom, 0px)));
   left: 50%;
   transform: translateX(-50%);
   background-color: var(--card-bg);
@@ -3294,6 +3392,69 @@ dialog.modal-dialog[open]::backdrop {
   .ics-stage-note,
   .ics-stage1-note {
     display: none;
+  }
+
+  /* Mobile Touch Targets (>= 44px) */
+  .top-bar-tabs {
+    height: 44px;
+  }
+  .tab-btn {
+    min-height: 44px;
+  }
+  .btn-top-add,
+  .btn-secondary,
+  .btn-primary,
+  .btn-select-mode,
+  .compact-filter-bar .filter-select {
+    min-height: 44px;
+  }
+  .btn-theme-picker {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .dialog-close-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .card-checkbox-wrapper {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: -10px -8px -10px -10px;
+  }
+  .planned-checkbox {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Dialog Phone Keyboard & Viewport Optimization */
+  dialog.modal-dialog {
+    width: calc(100vw - 16px);
+    max-width: 500px;
+    margin: auto;
+    max-height: 85dvh;
+    max-height: min(85vh, 85dvh);
+  }
+  .dialog-content {
+    max-height: 85dvh;
+    max-height: min(85vh, 85dvh);
+  }
+  .dialog-body {
+    max-height: calc(85dvh - 120px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: var(--space-md);
+  }
+  .dialog-footer {
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-xs);
+  }
+  .dialog-footer .btn-primary,
+  .dialog-footer .btn-secondary {
+    min-height: 44px;
+    flex: 1 1 auto;
   }
 }
 
@@ -4068,7 +4229,10 @@ dialog.theme-picker-dialog::backdrop {
   .game-xp-card.is-leveling-up,
   .game-xp-fill,
   .game-levelup-toast,
-  .game-levelup-toast.is-sliding-in {
+  .game-levelup-toast.is-sliding-in,
+  .pwa-update-toast,
+  .pwa-update-toast.is-sliding-in,
+  .offline-banner {
     animation: none !important;
     transition: none !important;
   }
