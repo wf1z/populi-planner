@@ -359,6 +359,7 @@
         <div class="guide-hero-actions">
           <button type="button" class="btn-primary" id="btn-guide-tab-open-import">Open Import Guide</button>
           <button type="button" class="guide-link-btn" id="btn-show-welcome-again">Show welcome again</button>
+          <button type="button" class="guide-link-btn" id="btn-guide-report-issue">Report an issue</button>
         </div>
       </section>
 
@@ -475,6 +476,19 @@
             window.PopuliWelcome.open({ manual: true });
           } catch (err) {
             console.error('Could not reopen welcome dialog:', err);
+          }
+        }
+      });
+    }
+
+    const reportBtn = document.getElementById('btn-guide-report-issue');
+    if (reportBtn) {
+      reportBtn.addEventListener('click', function () {
+        if (window.PopuliReport && typeof window.PopuliReport.open === 'function') {
+          try {
+            window.PopuliReport.open({ fromGuide: true, opener: reportBtn });
+          } catch (err) {
+            console.error('Could not open Report Issue dialog:', err);
           }
         }
       });

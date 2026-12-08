@@ -1861,6 +1861,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // Safely initialize Issue Reporter dialog & footer trigger
+  if (window.PopuliReport && typeof window.PopuliReport.init === "function") {
+    try {
+      window.PopuliReport.init();
+    } catch (repErr) {
+      console.error("Failed to initialize PopuliReport:", repErr);
+    }
+  }
+
   // Safely initialize Guide tab & Import Guide modal
   if (window.PopuliGuide && typeof window.PopuliGuide.init === "function") {
     try {

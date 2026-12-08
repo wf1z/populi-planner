@@ -379,9 +379,10 @@
       <div id="guide-tab-content" class="guide-container"></div>
     </div>
 
-    <!-- Subtle App Footer with Live Version -->
+    <!-- Subtle App Footer with Live Version & Issue Reporting -->
     <footer class="app-footer" id="app-footer">
       <span class="app-version-text" id="app-version-footer">Version dev build</span>
+      <button type="button" class="guide-link-btn app-footer-report-btn" id="btn-footer-report-issue">Report an issue</button>
     </footer>
 
   </div>
@@ -815,6 +816,78 @@
     </div>
   </dialog>
 
+  <!-- Native Modal Dialog for Reporting an Issue (Privacy-Safe Diagnostics) -->
+  <dialog id="report-issue-dialog" class="modal-dialog report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-issue-heading">
+    <div class="dialog-content report-dialog-content">
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="report-issue-heading">Report an Issue</h2>
+        <button type="button" class="dialog-close-btn" id="report-dialog-close-btn" aria-label="Close report dialog">&times;</button>
+      </div>
+      <div class="dialog-body report-dialog-body">
+        <p class="form-hint">
+          Describe what went wrong. Your assignments, courses, email, user ID, and calendar URLs are never included automatically.
+        </p>
+
+        <div id="report-validation-msg" class="form-error-msg" style="display: none;" role="alert"></div>
+        <div id="report-thankyou-banner" class="report-thankyou-banner" style="display: none;" role="status" aria-live="polite"></div>
+
+        <div class="form-group form-group-full">
+          <label for="report-what-happened" class="form-label">What happened? <span aria-hidden="true">*</span></label>
+          <textarea id="report-what-happened" class="form-input report-textarea" rows="3" placeholder="e.g. Clicking Archive completed did not move the card..." required></textarea>
+        </div>
+
+        <div class="form-group form-group-full">
+          <label for="report-steps" class="form-label">Steps to reproduce (optional)</label>
+          <textarea id="report-steps" class="form-input report-textarea" rows="2" placeholder="1. Open Planner&#10;2. Click..."></textarea>
+        </div>
+
+        <div class="form-group form-group-full">
+          <label for="report-expected" class="form-label">What I expected (optional)</label>
+          <textarea id="report-expected" class="form-input report-textarea" rows="2" placeholder="I expected the card to..."></textarea>
+        </div>
+
+        <fieldset class="report-severity-fieldset">
+          <legend class="form-label">Severity</legend>
+          <div class="report-severity-group">
+            <label class="report-severity-option">
+              <input type="radio" name="report-severity" value="annoying" checked>
+              <span>Annoying</span>
+            </label>
+            <label class="report-severity-option">
+              <input type="radio" name="report-severity" value="broken">
+              <span>Broken feature</span>
+            </label>
+            <label class="report-severity-option">
+              <input type="radio" name="report-severity" value="data-issue">
+              <span>Data issue</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-group form-group-full">
+          <label for="report-contact-email" class="form-label">Contact email (optional)</label>
+          <input type="email" id="report-contact-email" class="form-input" placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <label class="checkbox-row" for="report-include-errors">
+          <input type="checkbox" id="report-include-errors" checked>
+          <span>Include recent error details</span>
+        </label>
+
+        <div class="report-preview-wrap">
+          <span class="form-label">Sanitized report preview</span>
+          <pre id="report-preview" class="report-preview"></pre>
+        </div>
+      </div>
+      <div class="dialog-footer report-dialog-footer">
+        <button type="button" class="btn-secondary" id="report-cancel-btn">Cancel</button>
+        <button type="button" class="btn-secondary" id="btn-report-form" style="display: none;">Open feedback form</button>
+        <button type="button" class="btn-secondary" id="btn-report-email" style="display: none;">Email report</button>
+        <button type="button" class="btn-primary" id="btn-report-copy">Copy report</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Floating Toast Notification for Cloud Sync & Auth status -->
   <div id="auth-toast" class="auth-toast" style="display: none;" role="status" aria-live="polite"></div>
 
@@ -866,6 +939,7 @@
   <script src="welcome.js"></script>
   <script src="motion.js"></script>
   <script src="essentials.js"></script>
+  <script src="report.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

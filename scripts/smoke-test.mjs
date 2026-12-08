@@ -331,6 +331,28 @@ try {
   console.log('5. Favicon & version indicator:', metaCheck.result.value);
   assert(metaCheck.result.value.hasFavicon, 'Favicon link missing');
 
+  // 6. Report an Issue dialog opens, renders sanitized preview, and closes cleanly
+  const reportRes = await send('Runtime.evaluate', {
+    expression: `(() => {
+      document.getElementById('btn-footer-report-issue').click();
+      const dlg = document.getElementById('report-issue-dialog');
+      const opened = dlg.hasAttribute('open');
+      const preview = document.getElementById('report-preview')?.textContent || '';
+      const hasMeta = preview.includes('Diagnostics') && preview.includes('Signed in:');
+      const leaksCourseOrTitle = preview.includes('Smoke Test Quest') || preview.includes('CS 101') || preview.includes('Initial Reading');
+      document.getElementById('report-cancel-btn').click();
+      const closed = !dlg.hasAttribute('open');
+      return { opened, closed, hasMeta, leaksCourseOrTitle };
+    })()`,
+    returnByValue: true
+  });
+  console.log('6. Report Issue dialog & privacy check:', reportRes.result.value);
+  assert(
+    reportRes.result.value.opened && reportRes.result.value.closed &&
+    reportRes.result.value.hasMeta && !reportRes.result.value.leaksCourseOrTitle,
+    'Report Issue dialog check or privacy sanitization failed'
+  );
+
   console.log('--------------------------------------------------');
   console.log(`Console Errors from our files: ${errors.length}`);
   assert(errors.length === 0, 'Smoke test caught console errors or exceptions');

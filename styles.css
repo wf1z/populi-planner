@@ -5269,6 +5269,91 @@ summary:focus-visible,
 }
 
 /* ==========================================================================
+   STAGE C: REPORT AN ISSUE DIALOG & FOOTER LINK
+   ========================================================================== */
+.app-footer-report-btn {
+  font-size: 0.8rem;
+}
+
+.report-dialog-content {
+  max-width: 560px;
+}
+
+.report-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.report-textarea {
+  resize: vertical;
+  min-height: 54px;
+  font-family: inherit;
+}
+
+.report-severity-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.report-severity-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: 4px;
+}
+
+.report-severity-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated, var(--bg-surface));
+  color: var(--text-main);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.report-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-preview {
+  margin: 0;
+  padding: 10px;
+  max-height: 150px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-page);
+  color: var(--text-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.report-thankyou-banner {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.report-dialog-footer {
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
    PREFERS-REDUCED-MOTION (Single Unified Accessibility Block)
    Disables every animation and transition; content appears immediately.
    Note: stateful scaleX / tab-underline transforms retain their data position
