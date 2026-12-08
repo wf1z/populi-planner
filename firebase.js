@@ -40,6 +40,7 @@ let googleProvider = null;
 let authStateListeners = [];
 let currentUser = null;
 let initPromise = null;
+let lastCloudCheckError = false;
 
 /**
  * Dynamically imports and initializes Firebase SDK modules from CDN.
@@ -246,9 +247,13 @@ async function saveUserProfile(user) {
  * Used during first sign-in to decide whether to prompt for local data upload.
  */
 async function checkCloudHasData(uid) {
+  lastCloudCheckError = false;
   if (!uid) return false;
-  await initFirebase();
-  if (!db || !fbFirestore) return false;
+  const ready = await initFirebase();
+  if (!ready || !db || !fbFirestore) {
+    lastCloudCheckError = true;
+    return false;
+  }
 
   try {
     const coursesSnap = await fbFirestore.getDocs(fbFirestore.collection(db, "users", uid, "courses"));
@@ -262,6 +267,7 @@ async function checkCloudHasData(uid) {
 
     return false;
   } catch (err) {
+    lastCloudCheckError = true;
     console.error("Error checking cloud data status:", err);
     return false;
   }
@@ -321,6 +327,11 @@ function subscribeToUserData(uid, onDataUpdate, onError) {
   let classesLoaded = false;
   let settingsLoaded = false;
 
+  let coursesFromCache = true;
+  let assignmentsFromCache = true;
+  let classesFromCache = true;
+  let settingsFromCache = true;
+
   let unsubCourses = () => {};
   let unsubAssignments = () => {};
   let unsubClasses = () => {};
@@ -328,23 +339,29 @@ function subscribeToUserData(uid, onDataUpdate, onError) {
 
   function notifyIfReady() {
     if (coursesLoaded && assignmentsLoaded && classesLoaded && settingsLoaded) {
+      const fromCacheOnly = coursesFromCache && assignmentsFromCache && classesFromCache && settingsFromCache;
       onDataUpdate({
         courses: [...currentCourses],
         assignments: [...currentAssignments],
         classes: [...currentClasses],
-        ignoredUIDs: [...currentIgnoredUIDs]
+        ignoredUIDs: [...currentIgnoredUIDs],
+        _fromCacheOnly: fromCacheOnly
       });
     }
   }
 
   initFirebase().then(ready => {
-    if (!ready || !db || !fbFirestore) return;
+    if (!ready || !db || !fbFirestore) {
+      if (onError) onError(new Error("Cloud storage is currently unreachable."));
+      return;
+    }
 
     unsubCourses = fbFirestore.onSnapshot(
       fbFirestore.collection(db, "users", uid, "courses"),
       snapshot => {
         currentCourses = [];
         snapshot.forEach(d => currentCourses.push(d.data()));
+        coursesFromCache = Boolean(snapshot.metadata && snapshot.metadata.fromCache);
         coursesLoaded = true;
         notifyIfReady();
       },
@@ -359,6 +376,7 @@ function subscribeToUserData(uid, onDataUpdate, onError) {
       snapshot => {
         currentAssignments = [];
         snapshot.forEach(d => currentAssignments.push(d.data()));
+        assignmentsFromCache = Boolean(snapshot.metadata && snapshot.metadata.fromCache);
         assignmentsLoaded = true;
         notifyIfReady();
       },
@@ -373,6 +391,7 @@ function subscribeToUserData(uid, onDataUpdate, onError) {
       snapshot => {
         currentClasses = [];
         snapshot.forEach(d => currentClasses.push(d.data()));
+        classesFromCache = Boolean(snapshot.metadata && snapshot.metadata.fromCache);
         classesLoaded = true;
         notifyIfReady();
       },
@@ -390,6 +409,7 @@ function subscribeToUserData(uid, onDataUpdate, onError) {
         } else {
           currentIgnoredUIDs = [];
         }
+        settingsFromCache = Boolean(docSnap.metadata && docSnap.metadata.fromCache);
         settingsLoaded = true;
         notifyIfReady();
       },
@@ -666,6 +686,7 @@ window.PlannerFirebase = {
   onAuthChange,
   saveUserProfile,
   checkCloudHasData,
+  hadLastCloudCheckError: () => lastCloudCheckError,
   loadAllUserData,
   subscribeToUserData,
   saveCourseToCloud,
