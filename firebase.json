@@ -3,18 +3,39 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "package.json",
+      "package-lock.json",
       "**/.*",
       "**/node_modules/**",
-      "README.md",
+      "scripts/**",
+      "**/*.md",
       "**/*.ics",
       "populi-backup-*.json",
       "**/scratch/**",
-      "**/*.mjs",
+      "**/*test*.mjs",
       "**/chrome-profile/**"
     ],
     "headers": [
       {
+        "source": "/version.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/sw-version.js",
         "headers": [
           {
             "key": "Cache-Control",

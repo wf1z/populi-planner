@@ -418,6 +418,8 @@
           </div>
         </details>
       </div>
+
+      <p class="guide-about-line" id="guide-version-about">About: Version dev build</p>
     `;
 
     const openImportGuideBtn = document.getElementById('btn-guide-tab-open-import');
@@ -449,6 +451,12 @@
     }
 
     guideTabRendered = true;
+
+    if (typeof window.updateAppVersionDisplay === 'function') {
+      try {
+        window.updateAppVersionDisplay();
+      } catch (e) {}
+    }
   }
 
   function init() {

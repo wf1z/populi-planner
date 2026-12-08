@@ -17,3 +17,9 @@ $RECYCLE.BIN/
 
 # Calendar Files (Populi exports contain personal student schedule data)
 *.ics
+
+# Firebase local hosting cache & generated release artifacts
+.firebase/
+version.json
+sw-version.js
+node_modules/

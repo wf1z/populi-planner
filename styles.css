@@ -5111,6 +5111,33 @@ summary:focus-visible,
 }
 
 /* ==========================================================================
+   APP FOOTER & VERSION ABOUT LINE
+   ========================================================================== */
+.app-footer {
+  margin-top: var(--space-xl);
+  padding: var(--space-md) 0 var(--space-lg);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.app-version-text {
+  color: var(--text-dim);
+}
+
+.guide-about-line {
+  margin: var(--space-sm) 0 0 0;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ==========================================================================
    PREFERS-REDUCED-MOTION (Single Unified Accessibility Block)
    Disables every animation and transition; content appears immediately.
    Note: stateful scaleX / tab-underline transforms retain their data position

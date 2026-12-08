@@ -4,7 +4,18 @@
 // Never caches Firestore / Firebase Auth / Google APIs.
 // ============================================================================
 
-const CACHE_NAME = 'populi-cache-v4';
+// Generated at release time; falls back safely to 'dev' in local environments
+let swVersion = 'dev';
+try {
+  importScripts('sw-version.js');
+  if (typeof self.__POPULI_SW_VERSION === 'string' && self.__POPULI_SW_VERSION.trim()) {
+    swVersion = self.__POPULI_SW_VERSION.trim();
+  }
+} catch (e) {
+  swVersion = 'dev';
+}
+
+const CACHE_NAME = 'populi-cache-v5-' + swVersion;
 
 // Static app shell resources to pre-cache on install for offline boot
 const PRECACHE_RESOURCES = [
@@ -13,6 +24,7 @@ const PRECACHE_RESOURCES = [
   './offline.html',
   './styles.css',
   './manifest.webmanifest',
+  './favicon.ico',
   './app.js',
   './themes.js',
   './game.js',
@@ -83,8 +95,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Bypass cache completely for Firebase/Firestore/Google Auth requests
-  const shouldBypass = BYPASS_CACHE_PATTERNS.some((pattern) => url.hostname.includes(pattern));
+  // Bypass cache completely for Firebase/Firestore/Google Auth and live version metadata
+  const shouldBypass = BYPASS_CACHE_PATTERNS.some((pattern) => url.hostname.includes(pattern)) ||
+    url.pathname.endsWith('/version.json') ||
+    url.pathname.endsWith('/sw-version.js');
   if (shouldBypass) {
     return;
   }

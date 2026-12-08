@@ -1,0 +1,12 @@
+{
+  "name": "populi-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist college coursework and schedule planner",
+  "scripts": {
+    "check": "node scripts/check-globals.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "release": "node scripts/release.mjs"
+  }
+}

@@ -1862,4 +1862,40 @@ document.addEventListener("DOMContentLoaded", function () {
       console.error("Failed to initialize PopuliWelcome:", welcomeErr);
     }
   }
+
+  // Load version string from version.json (no-store) with friendly dev build fallback
+  loadAppVersion();
 });
+
+let currentAppVersionLabel = "Version dev build";
+
+function updateAppVersionDisplay() {
+  const footerEl = document.getElementById("app-version-footer");
+  const guideEl = document.getElementById("guide-version-about");
+  if (footerEl) footerEl.textContent = currentAppVersionLabel;
+  if (guideEl) guideEl.textContent = `About: ${currentAppVersionLabel}`;
+}
+window.updateAppVersionDisplay = updateAppVersionDisplay;
+window.getAppVersionLabel = function () {
+  return currentAppVersionLabel;
+};
+
+async function loadAppVersion() {
+  updateAppVersionDisplay();
+  if (typeof window === "undefined" || !window.location || window.location.protocol === "file:") {
+    return;
+  }
+  try {
+    const res = await fetch("./version.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && (data.shortCommit || data.commit)) {
+      const shortHash = data.shortCommit || String(data.commit).slice(0, 7);
+      const dateStr = data.date || "";
+      currentAppVersionLabel = dateStr ? `Version ${shortHash} \u00b7 ${dateStr}` : `Version ${shortHash}`;
+      updateAppVersionDisplay();
+    }
+  } catch (e) {
+    // Keep dev build fallback silently
+  }
+}
