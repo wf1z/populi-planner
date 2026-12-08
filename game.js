@@ -16,6 +16,29 @@
   // Prevents imported past coursework / previous quarters from artificially inflating XP.
   // Default: First day of current academic quarter (Fall quarter: October 1, 2026).
   const XP_START_DATE = '2026-10-01';
+  const SHOW_XP_STORAGE_KEY = 'populi_show_xp';
+  const XP_START_DATE_STORAGE_KEY = 'populi_xp_start_date';
+
+  function loadSavedXpStartDate() {
+    try {
+      const saved = localStorage.getItem(XP_START_DATE_STORAGE_KEY);
+      if (typeof saved === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.trim())) {
+        return saved.trim();
+      }
+    } catch (e) {}
+    return XP_START_DATE;
+  }
+
+  function loadSavedXpVisible() {
+    try {
+      const saved = localStorage.getItem(SHOW_XP_STORAGE_KEY);
+      if (saved === 'false') return false;
+    } catch (e) {}
+    return true;
+  }
+
+  let xpStartDate = loadSavedXpStartDate();
+  let xpVisible = loadSavedXpVisible();
 
   // ------------------------------------------------------------------------
   // LEVEL CURVE CONFIGURATION (Gentle progression, easy to edit in one place)
@@ -52,7 +75,7 @@
    * }}
    */
   function computeProgress(assignments, options = {}) {
-    const effectiveStartDate = options.startDate || XP_START_DATE;
+    const effectiveStartDate = options.startDate || xpStartDate;
     const list = Array.isArray(assignments) ? assignments : [];
 
     let qualifyingCount = 0;
@@ -169,8 +192,20 @@
    *
    * @param {Array} assignments - Current assignments array from storage.
    */
+  function applyXpVisibility() {
+    const badge = document.getElementById('user-level-badge');
+    const xpCard = document.getElementById('game-xp-card');
+    if (badge) {
+      badge.style.display = xpVisible ? '' : 'none';
+    }
+    if (xpCard) {
+      xpCard.style.display = xpVisible ? '' : 'none';
+    }
+  }
+
   function updateUI(assignments) {
     const progress = computeProgress(assignments);
+    applyXpVisibility();
 
     // 1. Update Top Bar Level Badge
     const badge = document.getElementById('user-level-badge');
@@ -218,7 +253,7 @@
 
     // 3. Level-up trigger: ONLY when level actually increases during session,
     // never on page load, tab switch, or normal re-renders
-    if (lastRecordedLevel !== null && progress.level > lastRecordedLevel) {
+    if (xpVisible && lastRecordedLevel !== null && progress.level > lastRecordedLevel) {
       showLevelUpCelebration(progress.level);
     }
     lastRecordedLevel = progress.level;
@@ -233,9 +268,30 @@
   }
 
   function setXpStartDate(dateStr) {
-    if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
-      xpStartDate = dateStr.trim();
+    const clean = typeof dateStr === 'string' ? dateStr.trim() : '';
+    if (!clean) {
+      xpStartDate = XP_START_DATE;
+      try { localStorage.removeItem(XP_START_DATE_STORAGE_KEY); } catch (e) {}
+      return xpStartDate;
     }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+      xpStartDate = clean;
+      try { localStorage.setItem(XP_START_DATE_STORAGE_KEY, xpStartDate); } catch (e) {}
+    }
+    return xpStartDate;
+  }
+
+  function isXpVisible() {
+    return xpVisible;
+  }
+
+  function setXpVisible(visible) {
+    xpVisible = Boolean(visible);
+    try {
+      localStorage.setItem(SHOW_XP_STORAGE_KEY, xpVisible ? 'true' : 'false');
+    } catch (e) {}
+    applyXpVisibility();
+    return xpVisible;
   }
 
   // ------------------------------------------------------------------------
@@ -247,7 +303,11 @@
     XP_PER_ASSIGNMENT,
     computeProgress,
     updateUI,
-    getXpRequiredForNextLevel
+    getXpRequiredForNextLevel,
+    getXpStartDate,
+    setXpStartDate,
+    isXpVisible,
+    setXpVisible
   };
 
   if (typeof window !== 'undefined') {

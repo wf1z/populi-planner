@@ -99,6 +99,13 @@ function updateAuthHeaderUI(user) {
 
     updateSyncStatus("local");
   }
+
+  if (window.PopuliEssentials && typeof window.PopuliEssentials.updateSignedOutBanner === "function") {
+    try { window.PopuliEssentials.updateSignedOutBanner(); } catch (e) {}
+  }
+  if (window.PopuliGuide && typeof window.PopuliGuide.syncAuthState === "function") {
+    try { window.PopuliGuide.syncAuthState(Boolean(user)); } catch (e) {}
+  }
 }
 
 // Handles clicking "Sign in with Google".
@@ -142,7 +149,12 @@ async function handleSignInClick() {
       if (btnText) btnText.textContent = "Connecting...";
     }
 
-    await window.PlannerFirebase.signInWithGoogle();
+    const user = await window.PlannerFirebase.signInWithGoogle();
+    if (!user && btnSignIn) {
+      btnSignIn.disabled = false;
+      const btnText = btnSignIn.querySelector(".btn-auth-text");
+      if (btnText) btnText.textContent = "Sign in";
+    }
     // onAuthStateChanged will handle UI and data loading
   } catch (err) {
     console.warn("Sign-in warning / error:", err);
@@ -360,49 +372,140 @@ function startCloudSubscription(uid) {
   );
 }
 
-// Handles user clicking "Delete Cloud Data" in settings.
+// Handles user clicking "Delete Cloud Data" in settings or Privacy section.
 function initDeleteCloudControls() {
   const btnDeleteCloud = document.getElementById("btn-delete-cloud-data");
   const dialog = document.getElementById("delete-cloud-dialog");
   const btnConfirm = document.getElementById("delete-cloud-confirm-btn");
   const btnCancel = document.getElementById("delete-cloud-cancel-btn");
   const btnClose = document.getElementById("delete-cloud-close-btn");
+  const btnExportFirst = document.getElementById("delete-cloud-export-btn");
+  const clearLocalCheckbox = document.getElementById("delete-cloud-clear-local");
+  const progressEl = document.getElementById("delete-cloud-progress");
 
-  if (!btnDeleteCloud || !dialog) return;
+  if (!dialog) return;
 
-  btnDeleteCloud.addEventListener("click", function () {
-    dialog.showModal();
-  });
+  function openDeleteCloudDialog() {
+    if (clearLocalCheckbox) clearLocalCheckbox.checked = false;
+    if (progressEl) {
+      progressEl.textContent = "";
+      progressEl.style.display = "none";
+    }
+    if (btnConfirm) {
+      btnConfirm.disabled = false;
+      btnConfirm.textContent = "Delete My Cloud Data";
+    }
+    if (btnCancel) btnCancel.disabled = false;
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  }
+
+  window.openDeleteCloudDialog = openDeleteCloudDialog;
+
+  if (btnDeleteCloud && !btnDeleteCloud.dataset.bound) {
+    btnDeleteCloud.dataset.bound = "true";
+    btnDeleteCloud.addEventListener("click", openDeleteCloudDialog);
+  }
+
+  if (btnExportFirst && !btnExportFirst.dataset.bound) {
+    btnExportFirst.dataset.bound = "true";
+    btnExportFirst.addEventListener("click", function () {
+      if (typeof exportBackup === "function") {
+        exportBackup();
+      }
+    });
+  }
+
+  function closeDeleteDialog() {
+    if (typeof dialog.close === "function") {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  }
 
   if (btnCancel) {
-    btnCancel.addEventListener("click", () => dialog.close());
+    btnCancel.addEventListener("click", closeDeleteDialog);
   }
   if (btnClose) {
-    btnClose.addEventListener("click", () => dialog.close());
+    btnClose.addEventListener("click", closeDeleteDialog);
   }
 
-  if (btnConfirm) {
+  if (btnConfirm && !btnConfirm.dataset.bound) {
+    btnConfirm.dataset.bound = "true";
     btnConfirm.addEventListener("click", async function () {
+      const shouldClearLocal = Boolean(clearLocalCheckbox && clearLocalCheckbox.checked);
+      const setProgress = function (msg) {
+        if (progressEl) {
+          progressEl.textContent = msg;
+          progressEl.style.display = "block";
+        }
+      };
+
       try {
         btnConfirm.disabled = true;
         btnConfirm.textContent = "Deleting...";
+        if (btnCancel) btnCancel.disabled = true;
+
+        setProgress("Starting cloud deletion...");
 
         if (typeof deleteMyData === "function") {
-          await deleteMyData();
+          await deleteMyData(setProgress);
         }
 
-        dialog.close();
-        showAuthToast("All your cloud data has been permanently deleted.", "info");
+        // Detach live Firestore listener before signing out / deleting auth account
+        if (typeof cloudUnsubscribeFn === "function") {
+          cloudUnsubscribeFn();
+          cloudUnsubscribeFn = null;
+        }
+
+        let authDeleteNote = "";
+        if (window.PlannerFirebase && typeof window.PlannerFirebase.deleteAuthAccount === "function") {
+          setProgress("Removing sign-in account link...");
+          try {
+            const authRes = await window.PlannerFirebase.deleteAuthAccount();
+            if (authRes && authRes.reason === "requires-recent-login") {
+              authDeleteNote = " Your Google sign-in session is too old to delete the auth account automatically (re-sign-in is required for that step).";
+            }
+          } catch (authDelErr) {
+            authDeleteNote = " Could not delete the sign-in account link automatically.";
+          }
+        }
+
+        setProgress("Signing out...");
+        if (window.PlannerFirebase && typeof window.PlannerFirebase.signOutUser === "function") {
+          try {
+            await window.PlannerFirebase.signOutUser();
+          } catch (signOutErr) {}
+        }
+
+        if (typeof setStorageUser === "function") {
+          setStorageUser(null);
+        }
+
+        if (shouldClearLocal && typeof clearAllData === "function") {
+          setProgress("Clearing coursework on this device...");
+          clearAllData();
+        }
+
+        closeDeleteDialog();
+        const localStatus = shouldClearLocal ? " Local data on this device was also cleared." : " Local data on this device was kept.";
+        showAuthToast("Your cloud data has been permanently deleted." + authDeleteNote + localStatus, "info", 7000);
 
         if (typeof window.renderApp === "function") {
           window.renderApp();
         }
       } catch (delErr) {
         console.error("Error deleting cloud data:", delErr);
-        showAuthToast("Error deleting cloud data: " + delErr.message, "error");
+        setProgress("Error: " + (delErr && delErr.message ? delErr.message : "Could not delete cloud data."));
+        showAuthToast("Error deleting cloud data: " + (delErr && delErr.message ? delErr.message : "Unknown error"), "error");
       } finally {
         btnConfirm.disabled = false;
         btnConfirm.textContent = "Delete My Cloud Data";
+        if (btnCancel) btnCancel.disabled = false;
       }
     });
   }

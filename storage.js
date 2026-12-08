@@ -1297,10 +1297,12 @@ async function saveClassMeeting(classMeeting) {
 /**
  * Permanently erases all cloud data for the authenticated user, or clears local data if signed out.
  */
-async function deleteMyData() {
+async function deleteMyData(onProgress) {
+  const reportProgress = typeof onProgress === "function" ? onProgress : function () {};
   if (isCloudActive()) {
     const uid = currentUser.uid;
-    // Wipe active memory & local user cache
+    reportProgress("Clearing cached cloud state...");
+    // Wipe active memory & local user cache (keeps separate local guest data intact)
     activeCloudData = { courses: [], assignments: [], classes: [], ignoredUIDs: [] };
     try {
       localStorage.removeItem(`populi_cloud_cache_${uid}`);
@@ -1308,7 +1310,7 @@ async function deleteMyData() {
 
     // Erase in Cloud Firestore
     if (window.PlannerFirebase && typeof window.PlannerFirebase.deleteUserCloudData === "function") {
-      await window.PlannerFirebase.deleteUserCloudData(uid);
+      await window.PlannerFirebase.deleteUserCloudData(uid, reportProgress);
     }
     return;
   }

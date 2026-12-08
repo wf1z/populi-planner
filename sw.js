@@ -15,7 +15,7 @@ try {
   swVersion = 'dev';
 }
 
-const CACHE_NAME = 'populi-cache-v5-' + swVersion;
+const CACHE_NAME = 'populi-cache-v6-' + swVersion;
 
 // Static app shell resources to pre-cache on install for offline boot
 const PRECACHE_RESOURCES = [
@@ -32,6 +32,7 @@ const PRECACHE_RESOURCES = [
   './guide.js',
   './welcome.js',
   './motion.js',
+  './essentials.js',
   './storage.js',
   './courses.js',
   './schedule.js',

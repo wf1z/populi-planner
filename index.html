@@ -125,6 +125,16 @@
     <!-- Tab Panel 1: Planner (Default Active) -->
     <div id="panel-planner" role="tabpanel" aria-labelledby="tab-btn-planner">
 
+      <!-- Signed-out Local-Data Safety Warning Banner -->
+      <div id="signedout-warning-banner" class="signedout-warning-banner" style="display: none;" role="region" aria-label="Local save notice">
+        <span class="signedout-warning-text">Saved only on this device until you sign in</span>
+        <div class="signedout-warning-actions">
+          <button type="button" class="btn-secondary btn-sm" id="btn-signedout-signin">Sign in</button>
+          <button type="button" class="btn-secondary btn-sm" id="btn-signedout-export">Export backup</button>
+          <button type="button" class="cloud-fallback-dismiss" id="btn-signedout-dismiss" aria-label="Dismiss notice">&times;</button>
+        </div>
+      </div>
+
       <!-- Weekly Progress Bar (Top of Planner Tab) -->
       <section class="weekly-progress-card" id="weekly-progress-card" aria-label="Weekly assignment progress">
         <div class="weekly-progress-header">
@@ -189,7 +199,7 @@
         <div class="main-column" id="planner-main-column" aria-busy="false">
           <!-- Visible Cloud Fallback Notice when cloud storage cannot be reached -->
           <div id="cloud-fallback-notice" class="cloud-fallback-notice" style="display: none;" role="status" aria-live="polite">
-            <span class="cloud-fallback-text" id="cloud-fallback-text">Couldn't reach cloud storage; showing data from this device</span>
+            <span class="cloud-fallback-text" id="cloud-fallback-text">Couldn't reach cloud storage; showing data from this device. Changes may not be saved to your account until the connection returns.</span>
             <button type="button" class="cloud-fallback-dismiss" id="btn-cloud-fallback-dismiss" aria-label="Dismiss notice">&times;</button>
           </div>
 
@@ -724,8 +734,16 @@
           Are you sure you want to permanently erase all coursework saved in your Google Cloud account?
         </p>
         <p class="form-hint" style="color: var(--danger); margin-top: var(--space-sm);">
-          This will permanently delete all your assignments, courses, and class meetings stored in Cloud Firestore. This action cannot be undone.
+          This will permanently delete your assignments, courses, class meetings, and cloud settings stored in Cloud Firestore, then sign you out. This action cannot be undone.
         </p>
+        <div class="delete-cloud-backup-row">
+          <button type="button" class="btn-secondary btn-sm" id="delete-cloud-export-btn">Export backup first</button>
+        </div>
+        <label class="checkbox-row delete-cloud-local-row" for="delete-cloud-clear-local">
+          <input type="checkbox" id="delete-cloud-clear-local">
+          <span>Clear data on this device too</span>
+        </label>
+        <p id="delete-cloud-progress" class="delete-cloud-progress" style="display: none;" role="status" aria-live="polite"></p>
       </div>
       <div class="dialog-footer">
         <button type="button" class="btn-secondary" id="delete-cloud-cancel-btn">Cancel</button>
@@ -818,6 +836,15 @@
     <span class="offline-text">You're offline. Changes are saved locally and will sync when reconnected.</span>
   </div>
 
+  <!-- Floating Toast Notification for Uncaught Runtime Errors -->
+  <div id="error-safety-toast" class="error-safety-toast" style="display: none;" role="status" aria-live="polite">
+    <span class="error-safety-text">Something went wrong. Your data is safe.</span>
+    <div class="error-safety-actions">
+      <button type="button" class="btn-secondary btn-sm" id="btn-error-toast-report">Report this</button>
+      <button type="button" class="cloud-fallback-dismiss" id="btn-error-toast-dismiss" aria-label="Dismiss error notification">&times;</button>
+    </div>
+  </div>
+
   <!-- Hidden file input for Backup Import -->
   <input type="file" id="import-file-input" accept=".json" style="display: none;">
 
@@ -838,6 +865,7 @@
   <script src="guide.js"></script>
   <script src="welcome.js"></script>
   <script src="motion.js"></script>
+  <script src="essentials.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

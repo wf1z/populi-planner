@@ -94,7 +94,9 @@
       if (typeof window.PopuliGame.XP_PER_ASSIGNMENT === 'number') {
         xpPerItem = window.PopuliGame.XP_PER_ASSIGNMENT;
       }
-      if (typeof window.PopuliGame.XP_START_DATE === 'string') {
+      if (typeof window.PopuliGame.getXpStartDate === 'function') {
+        startDate = window.PopuliGame.getXpStartDate();
+      } else if (typeof window.PopuliGame.XP_START_DATE === 'string') {
         startDate = window.PopuliGame.XP_START_DATE;
       }
     }
@@ -397,7 +399,7 @@
           <summary class="guide-section-summary">XP and levels</summary>
           <div class="guide-section-body">
             <p>Each completed assignment earns <strong>${xpPerItem} XP</strong> (archived completed items still count). There are no penalties for late items or unchecking.</p>
-            <p><strong>Anti-farming start date:</strong> Only completed assignments due on or after <strong>${formattedStartDate}</strong> earn XP, so importing older semesters does not inflate your level. Level 2 unlocks at <strong>50 XP</strong>, and each next level adds 20 XP to the requirement.</p>
+            <p><strong>Anti-farming start date:</strong> Only completed assignments due on or after <strong id="guide-xp-start-date-display">${formattedStartDate}</strong> earn XP, so importing older semesters does not inflate your level. Level 2 unlocks at <strong>50 XP</strong>, and each next level adds 20 XP to the requirement.</p>
           </div>
         </details>
 
@@ -415,6 +417,42 @@
             <p><strong>iPhone / iPad (Safari):</strong> Open Populi Planner in Safari, tap the <strong>Share</strong> icon, and choose <strong>Add to Home Screen</strong>.</p>
             <p><strong>Android (Chrome):</strong> Tap the browser install banner or open the <strong>⋮</strong> menu and choose <strong>Install app</strong>.</p>
             <p>Once installed, the planner opens standalone and caches pages for offline viewing. An internet connection is still needed when syncing cloud changes.</p>
+          </div>
+        </details>
+
+        <details class="guide-section" id="guide-section-settings">
+          <summary class="guide-section-summary">Settings</summary>
+          <div class="guide-section-body guide-settings-body">
+            <label class="guide-setting-checkbox" for="setting-show-xp">
+              <input type="checkbox" id="setting-show-xp">
+              <span>Show XP and level bar</span>
+            </label>
+            <div class="guide-setting-field">
+              <label for="setting-xp-start-date" class="form-label">XP start date (counts assignments due on or after)</label>
+              <div class="guide-settings-date-row">
+                <input type="date" id="setting-xp-start-date" class="form-input guide-settings-date-input">
+                <button type="button" class="btn-secondary btn-sm" id="btn-reset-xp-start-date">Reset</button>
+              </div>
+            </div>
+            <div class="guide-settings-actions">
+              <button type="button" class="btn-secondary btn-sm" id="btn-guide-change-theme">Change theme</button>
+              <button type="button" class="btn-secondary btn-sm" id="btn-guide-export-backup">Export backup</button>
+              <button type="button" class="btn-secondary btn-sm" id="btn-guide-import-backup">Import backup</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="guide-section" id="guide-section-privacy">
+          <summary class="guide-section-summary">Privacy &amp; data</summary>
+          <div class="guide-section-body guide-privacy-summary">
+            <p><strong>Local storage (signed out):</strong> Your assignments, courses, and schedule stay only inside this browser. Nothing leaves your device unless you sign in or export a JSON backup file.</p>
+            <p><strong>Google Cloud sync (signed in):</strong> Signing in stores your coursework in Google Cloud Firestore under your Google account so your devices stay synced. Theme and display preferences stay in this browser.</p>
+            <p><strong>No third-party tracking:</strong> Populi Planner has no ads, trackers, or analytics selling or reading your coursework.</p>
+            <p class="form-hint" id="guide-privacy-auth-note">Sign in with Google to manage cloud data, or use Data &amp; Backup tools on Planner to clear data on this device.</p>
+            <div class="guide-settings-actions">
+              <button type="button" class="btn-secondary btn-sm" id="btn-privacy-export-backup">Export backup</button>
+              <button type="button" class="btn-danger btn-sm" id="btn-privacy-delete-cloud" style="display: none;">Delete my cloud data</button>
+            </div>
           </div>
         </details>
       </div>
@@ -442,6 +480,8 @@
       });
     }
 
+    bindSettingsAndPrivacyControls();
+
     if (window.PopuliMotion && typeof window.PopuliMotion.bindAccordionMotion === 'function') {
       try {
         container.querySelectorAll('.guide-section').forEach(function (detailsEl) {
@@ -459,6 +499,121 @@
     }
   }
 
+  function syncAuthState(isSignedIn) {
+    const signedIn = typeof isSignedIn === 'boolean'
+      ? isSignedIn
+      : Boolean(window.PlannerFirebase && typeof window.PlannerFirebase.getCurrentUser === 'function' && window.PlannerFirebase.getCurrentUser());
+    const btnPrivacyDelete = document.getElementById('btn-privacy-delete-cloud');
+    const authNote = document.getElementById('guide-privacy-auth-note');
+    if (btnPrivacyDelete) {
+      btnPrivacyDelete.style.display = signedIn ? 'inline-flex' : 'none';
+    }
+    if (authNote) {
+      authNote.style.display = signedIn ? 'none' : 'block';
+    }
+  }
+
+  function bindSettingsAndPrivacyControls() {
+    const chkShowXp = document.getElementById('setting-show-xp');
+    const inputXpDate = document.getElementById('setting-xp-start-date');
+    const btnResetXpDate = document.getElementById('btn-reset-xp-start-date');
+    const xpRuleDisplay = document.getElementById('guide-xp-start-date-display');
+    const btnChangeTheme = document.getElementById('btn-guide-change-theme');
+    const btnGuideExport = document.getElementById('btn-guide-export-backup');
+    const btnGuideImport = document.getElementById('btn-guide-import-backup');
+    const btnPrivacyExport = document.getElementById('btn-privacy-export-backup');
+    const btnPrivacyDelete = document.getElementById('btn-privacy-delete-cloud');
+
+    if (chkShowXp) {
+      const visible = (window.PopuliGame && typeof window.PopuliGame.isXpVisible === 'function')
+        ? window.PopuliGame.isXpVisible()
+        : true;
+      chkShowXp.checked = visible;
+      chkShowXp.addEventListener('change', function () {
+        if (window.PopuliGame && typeof window.PopuliGame.setXpVisible === 'function') {
+          try { window.PopuliGame.setXpVisible(chkShowXp.checked); } catch (e) {}
+        }
+        if (typeof window.renderApp === 'function') {
+          try { window.renderApp(); } catch (e) {}
+        }
+      });
+    }
+
+    if (inputXpDate) {
+      const { startDate } = getXpRuleDetails();
+      inputXpDate.value = startDate;
+      inputXpDate.addEventListener('change', function () {
+        if (window.PopuliGame && typeof window.PopuliGame.setXpStartDate === 'function') {
+          try {
+            const updated = window.PopuliGame.setXpStartDate(inputXpDate.value);
+            inputXpDate.value = updated;
+            if (xpRuleDisplay) xpRuleDisplay.textContent = formatDisplayDate(updated);
+          } catch (e) {}
+        }
+        if (typeof window.renderApp === 'function') {
+          try { window.renderApp(); } catch (e) {}
+        }
+      });
+    }
+
+    if (btnResetXpDate && inputXpDate) {
+      btnResetXpDate.addEventListener('click', function () {
+        if (window.PopuliGame && typeof window.PopuliGame.setXpStartDate === 'function') {
+          try {
+            const resetVal = window.PopuliGame.setXpStartDate('');
+            inputXpDate.value = resetVal;
+            if (xpRuleDisplay) xpRuleDisplay.textContent = formatDisplayDate(resetVal);
+          } catch (e) {}
+        }
+        if (typeof window.renderApp === 'function') {
+          try { window.renderApp(); } catch (e) {}
+        }
+      });
+    }
+
+    if (btnChangeTheme) {
+      btnChangeTheme.addEventListener('click', function () {
+        if (window.PopuliThemes && typeof window.PopuliThemes.openThemePicker === 'function') {
+          try {
+            window.PopuliThemes.openThemePicker();
+            return;
+          } catch (e) {}
+        }
+        const pickerBtn = document.getElementById('btn-theme-picker');
+        if (pickerBtn) pickerBtn.click();
+      });
+    }
+
+    [btnGuideExport, btnPrivacyExport].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (typeof exportBackup === 'function') {
+          exportBackup();
+        }
+      });
+    });
+
+    if (btnGuideImport) {
+      btnGuideImport.addEventListener('click', function () {
+        const importBtn = document.getElementById('btn-import');
+        if (importBtn) importBtn.click();
+      });
+    }
+
+    if (btnPrivacyDelete) {
+      btnPrivacyDelete.addEventListener('click', function () {
+        if (typeof window.openDeleteCloudDialog === 'function') {
+          window.openDeleteCloudDialog();
+          return;
+        }
+        const btnDeleteCloud = document.getElementById('btn-delete-cloud-data');
+        if (btnDeleteCloud) btnDeleteCloud.click();
+      });
+    }
+
+    syncAuthState();
+  }
+
   function init() {
     attachDialogListeners();
     if (!guideTabRendered) {
@@ -472,6 +627,7 @@
     closeImportGuide,
     goToStep,
     renderGuideTab,
+    syncAuthState,
     getFakeSubscribeUrl: function () {
       return FAKE_SUBSCRIBE_URL;
     }

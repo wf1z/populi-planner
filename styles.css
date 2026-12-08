@@ -5138,6 +5138,137 @@ summary:focus-visible,
 }
 
 /* ==========================================================================
+   STAGE B: SIGNED-OUT WARNING, ERROR TOAST, SETTINGS & PRIVACY
+   ========================================================================== */
+.signedout-warning-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding: 10px 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-soft);
+  border-radius: var(--radius-md);
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.signedout-warning-text {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.signedout-warning-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.error-safety-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  color: var(--text-main);
+  font-size: 0.86rem;
+}
+
+.error-safety-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.guide-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.guide-setting-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.guide-setting-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-settings-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.guide-settings-date-input {
+  width: auto;
+  min-width: 170px;
+  max-width: 100%;
+}
+
+.guide-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.guide-privacy-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.delete-cloud-backup-row {
+  margin-top: var(--space-sm);
+}
+
+.delete-cloud-local-row {
+  margin-top: var(--space-sm);
+}
+
+.delete-cloud-progress {
+  margin: var(--space-sm) 0 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated, var(--bg-surface));
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+@media (max-width: 480px) {
+  .signedout-warning-banner {
+    padding: 10px 12px;
+  }
+  .error-safety-toast {
+    bottom: 14px;
+    padding: 10px 12px;
+  }
+}
+
+/* ==========================================================================
    PREFERS-REDUCED-MOTION (Single Unified Accessibility Block)
    Disables every animation and transition; content appears immediately.
    Note: stateful scaleX / tab-underline transforms retain their data position

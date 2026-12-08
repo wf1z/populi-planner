@@ -86,6 +86,16 @@ async function initFirebase() {
       googleProvider = new fbAuth.GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: "select_account" });
 
+      // Process any pending mobile/PWA OAuth redirect result on startup
+      try {
+        const redirectResult = await fbAuth.getRedirectResult(auth);
+        if (redirectResult && redirectResult.user) {
+          await saveUserProfile(redirectResult.user);
+        }
+      } catch (redirectErr) {
+        console.warn("Firebase redirect result warning:", redirectErr);
+      }
+
       // Subscribe to auth state changes and notify registered listeners
       fbAuth.onAuthStateChanged(auth, user => {
         currentUser = user;
@@ -114,6 +124,18 @@ async function initFirebase() {
  * Initiates Google Sign-In with a popup.
  * Translates low-level errors into beginner-friendly, actionable messages.
  */
+function isStandaloneIOS() {
+  try {
+    const isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+    const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || "");
+    return Boolean(isStandalone && isIOS);
+  } catch (e) {
+    return false;
+  }
+}
+
 async function signInWithGoogle() {
   if (window.location.protocol === "file:") {
     const fileErr = new Error(
@@ -145,6 +167,11 @@ async function signInWithGoogle() {
     );
   }
 
+  if (isStandaloneIOS()) {
+    await fbAuth.signInWithRedirect(auth, googleProvider);
+    return null;
+  }
+
   try {
     const result = await fbAuth.signInWithPopup(auth, googleProvider);
     if (result && result.user) {
@@ -152,15 +179,17 @@ async function signInWithGoogle() {
     }
     return result.user;
   } catch (err) {
+    if (
+      err &&
+      (err.code === "auth/popup-blocked" ||
+        err.code === "auth/operation-not-supported-in-this-environment" ||
+        err.code === "auth/web-storage-unsupported")
+    ) {
+      await fbAuth.signInWithRedirect(auth, googleProvider);
+      return null;
+    }
     if (err.code === "auth/popup-closed-by-user") {
       const friendlyErr = new Error("Sign-in popup was closed before completion.");
-      friendlyErr.code = err.code;
-      throw friendlyErr;
-    }
-    if (err.code === "auth/popup-blocked") {
-      const friendlyErr = new Error(
-        "Sign-in popup was blocked by your browser. Please allow popups for this site and try again."
-      );
       friendlyErr.code = err.code;
       throw friendlyErr;
     }
@@ -641,11 +670,13 @@ async function uploadLocalDataToCloud(uid, data) {
   }
 }
 
-async function deleteUserCloudData(uid) {
+async function deleteUserCloudData(uid, onProgress) {
   if (!uid) return;
+  const report = typeof onProgress === "function" ? onProgress : function () {};
   await initFirebase();
   if (!db || !fbFirestore) return;
 
+  report("Reading cloud coursework records...");
   const [coursesSnap, assignmentsSnap, classesSnap] = await Promise.all([
     fbFirestore.getDocs(fbFirestore.collection(db, "users", uid, "courses")),
     fbFirestore.getDocs(fbFirestore.collection(db, "users", uid, "assignments")),
@@ -659,12 +690,32 @@ async function deleteUserCloudData(uid) {
   deleteRefs.push(fbFirestore.doc(db, "users", uid, "settings", "app"));
   deleteRefs.push(fbFirestore.doc(db, "users", uid));
 
+  const total = deleteRefs.length;
   const chunkSize = 450;
-  for (let i = 0; i < deleteRefs.length; i += chunkSize) {
+  for (let i = 0; i < total; i += chunkSize) {
     const chunk = deleteRefs.slice(i, i + chunkSize);
+    const completedAfterChunk = Math.min(i + chunk.length, total);
+    report(`Deleting cloud records (${completedAfterChunk} of ${total})...`);
     const batch = fbFirestore.writeBatch(db);
     chunk.forEach(ref => batch.delete(ref));
     await batch.commit();
+  }
+  report("Cloud coursework records deleted.");
+}
+
+async function deleteAuthAccount() {
+  await initFirebase();
+  if (!auth || !fbAuth || !auth.currentUser) {
+    return { deleted: false, reason: "no_user" };
+  }
+  try {
+    await fbAuth.deleteUser(auth.currentUser);
+    return { deleted: true };
+  } catch (err) {
+    if (err && err.code === "auth/requires-recent-login") {
+      return { deleted: false, reason: "requires-recent-login", error: err };
+    }
+    throw err;
   }
 }
 
@@ -700,7 +751,8 @@ window.PlannerFirebase = {
   deleteClassMeetingFromCloud,
   saveSettingsToCloud,
   uploadLocalDataToCloud,
-  deleteUserCloudData
+  deleteUserCloudData,
+  deleteAuthAccount
 };
 
 // Auto-initialize in background if running over HTTP/HTTPS and credentials exist

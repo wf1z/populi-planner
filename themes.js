@@ -1163,7 +1163,7 @@ if (typeof document !== 'undefined') {
 }
 
 // Export for browser globals and module environments
-if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined') {
   window.PopuliThemes = {
     THEMES,
     getThemes,
@@ -1174,7 +1174,11 @@ if (typeof window !== 'undefined') {
     previewTheme,
     revertTheme,
     initTheme,
-    initThemePicker
+    initThemePicker,
+    openThemePicker: function () {
+      const btn = document.getElementById('btn-theme-picker');
+      if (btn) btn.click();
+    }
   };
 }
 

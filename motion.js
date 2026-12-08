@@ -14,7 +14,7 @@
   const XP_ROLL_DURATION_MS = 400;
   const SKELETON_DELAY_MS = 300;
   const CLOUD_TIMEOUT_MS = 8000;
-  const CLOUD_FALLBACK_MSG = "Couldn't reach cloud storage; showing data from this device";
+  const CLOUD_FALLBACK_MSG = "Couldn't reach cloud storage; showing data from this device. Changes may not be saved to your account until the connection returns.";
 
   let initialEntranceDone = false;
   let lastUnderlineTab = null;

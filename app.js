@@ -1322,6 +1322,13 @@ function renderApp() {
     }
   }
 
+  // Update signed-out local-save warning banner safely
+  if (window.PopuliEssentials && typeof window.PopuliEssentials.updateSignedOutBanner === "function") {
+    try {
+      window.PopuliEssentials.updateSignedOutBanner();
+    } catch (essErr) {}
+  }
+
   // Show welcome state if no assignments exist at all
   if (allAssignments.length === 0) {
     welcomeBox.style.display = "block";
@@ -1844,6 +1851,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
   renderApp();
+
+  // Safely initialize Essentials (signed-out warning banner & runtime error safety buffer)
+  if (window.PopuliEssentials && typeof window.PopuliEssentials.init === "function") {
+    try {
+      window.PopuliEssentials.init();
+    } catch (essErr) {
+      console.error("Failed to initialize PopuliEssentials:", essErr);
+    }
+  }
 
   // Safely initialize Guide tab & Import Guide modal
   if (window.PopuliGuide && typeof window.PopuliGuide.init === "function") {

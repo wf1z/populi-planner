@@ -1,12 +1,5 @@
-// Helper to format a local Date object into a YYYY-MM-DD string.
-function formatLocalYYYYMMDD(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 // Generates a YYYY-MM-DD string offset by a specific number of days from today.
+// Uses formatLocalYYYYMMDD from storage.js once all application scripts load.
 function getRelativeDateString(daysOffset) {
   const date = new Date();
   date.setDate(date.getDate() + daysOffset);
