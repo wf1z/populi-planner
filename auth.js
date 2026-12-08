@@ -118,7 +118,7 @@ async function handleSignInClick() {
       "Google Sign-In Requires a Web Server (or Firebase Hosting):\n\n" +
       "Browsers and Google OAuth block sign-in on local 'file://' addresses.\n\n" +
       "To test Google Sign-In:\n" +
-      "1. Run 'firebase serve' in your terminal and open http://localhost:5000\n" +
+      "1. Run 'firebase.cmd serve' (or 'firebase serve' in PowerShell) in your terminal and open http://localhost:5000\n" +
       "2. Or view your live app on Firebase Hosting: https://populiplanner.web.app"
     );
     return;

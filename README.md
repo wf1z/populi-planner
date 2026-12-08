@@ -6,7 +6,7 @@ An installable Progressive Web App (PWA) coursework planner for college students
 
 ## 🚀 How to Run Locally
 
-- **Quick local browse**: serve the folder over HTTP (`npx serve .` or `firebase serve`) and open `http://localhost:5000` (required for Service Worker, `version.json`, and Google Sign-In; basic offline-local mode also works on `file://` except Google Sign-In and `version.json`).
+- **Quick local browse**: serve the folder over HTTP (`npx serve .`, or `firebase serve` from PowerShell / `firebase.cmd serve` in Command Prompt) and open `http://localhost:5000` (required for Service Worker, `version.json`, and Google Sign-In; basic offline-local mode also works on `file://` except Google Sign-In and `version.json`).
 - **Checks & tests (Node.js required, zero npm dependencies)**:
   - `npm run check` — runs `scripts/check-globals.mjs` to scan all classic scripts for duplicate top-level globals.
   - `npm run smoke` — runs `scripts/smoke-test.mjs` in headless Chrome via CDP.
@@ -517,7 +517,7 @@ Import calendar files (`.ics`) exported from Populi to automatically populate yo
 > **iOS Standalone Sign-In Note (`authDomain`)**: `firebase-config.js` currently uses `"populiplanner.firebaseapp.com"`. Because mobile standalone PWA sign-in uses redirect authentication (`signInWithRedirect`), cross-origin third-party storage partitioning in Safari may affect redirect sign-in on some iOS versions unless `/__/auth/` hosting proxy or a matching hosting `authDomain` is configured. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [TESTING.md](TESTING.md).
 
 ### 4. Verify & Release
-Use the release script instead of raw `firebase deploy` so version metadata stays in sync with Git:
+Use the release script instead of running deploy directly so version metadata stays in sync with Git:
 ```bash
 npm run check     # Scan for duplicate top-level script declarations
 npm run smoke     # Run real-browser headless Chrome smoke tests
@@ -527,6 +527,8 @@ To also deploy Firestore security rules (when `firestore.rules` changed):
 ```bash
 node scripts/release.mjs --with-rules
 ```
+
+> **Windows Terminal Note (`firebase.cmd` vs. `firebase.js`)**: This folder contains the browser module `firebase.js`. In Windows Command Prompt (`cmd.exe`), running bare `firebase deploy` or `firebase serve` searches the current folder before `PATH` and opens `firebase.js` in Windows Script Host with an error. Run releases/CLI commands from **PowerShell**, or invoke **`firebase.cmd`** (or `npx firebase-tools`) explicitly. `scripts/release.mjs` automatically uses `firebase.cmd` on Windows.
 
 ---
 

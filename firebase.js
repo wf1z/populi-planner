@@ -53,7 +53,7 @@ async function initFirebase() {
     // If running on local file:// protocol, warn that OAuth cannot complete
     if (window.location.protocol === "file:") {
       console.info(
-        "%c[Populi Planner]%c Running from local file:// URL. Google Sign-In requires HTTP/HTTPS. Use 'firebase serve' or deploy with 'firebase deploy'.",
+        "%c[Populi Planner]%c Running from local file:// URL. Google Sign-In requires HTTP/HTTPS. Serve via PowerShell ('firebase serve') or 'firebase.cmd serve' on Windows.",
         "color: #e0b8c8; font-weight: bold;",
         "color: inherit;"
       );
@@ -142,8 +142,8 @@ async function signInWithGoogle() {
       "Google Sign-In Cannot Run on Local Files (file://)\n\n" +
       "Browsers and Google OAuth block sign-in on local 'file://' addresses.\n\n" +
       "To test Google Sign-In:\n" +
-      "1. Run 'firebase serve' in your terminal and open http://localhost:5000\n" +
-      "2. Or deploy to Firebase Hosting with 'firebase deploy' and open your web app URL."
+      "1. Run 'firebase.cmd serve' (or 'firebase serve' in PowerShell) from your terminal and open http://localhost:5000\n" +
+      "2. Or deploy to Firebase Hosting with 'npm run release' and open your web app URL."
     );
     fileErr.code = "auth/file-protocol-unsupported";
     throw fileErr;

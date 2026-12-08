@@ -107,9 +107,11 @@ fs.writeFileSync(
 console.log(`\nGenerated version artifacts: ${shortCommit} (${date})`);
 
 // 6. Deploy via Firebase CLI
+// On Windows, call firebase.cmd explicitly so cmd.exe never tries to run local firebase.js via Windows Script Host.
 const deployTarget = withRules ? 'hosting,firestore:rules' : 'hosting';
+const firebaseCli = process.platform === 'win32' ? 'firebase.cmd' : 'firebase';
 console.log(`\nDeploying to Firebase (${deployTarget})...`);
-runCommand('firebase', ['deploy', '--only', deployTarget]);
+runCommand(firebaseCli, ['deploy', '--only', deployTarget]);
 
 // 7. Verify live hosted version.json matches git HEAD
 console.log(`\nVerifying live site version at ${HOSTED_VERSION_URL}...`);
