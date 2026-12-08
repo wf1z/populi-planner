@@ -1,30 +1,32 @@
 # Populi Planner (Coursework Planner, Weekly Class Schedule & Course Manager)
 
-A clean, dark-mode, at-a-glance planner for college students that highlights upcoming coursework, computed **NEW** and **CHANGED** badges, a visual month calendar, an interactive **Weekly Class Schedule**, and a dedicated **Courses Tab** with course renaming, recoloring, cascade deletion, and resilient data migrations.
+An installable Progressive Web App (PWA) coursework planner for college students with Cloud Firestore real-time sync, 14 themes, XP & level progression, Populi `.ics` calendar import, Archive & Restore, accessibility support, privacy controls, and privacy-safe issue reporting.
 
 ---
 
-## 🚀 How to Run the App
+## 🚀 How to Run Locally
 
-1. Open File Explorer to:
-   ```text
-   C:\Users\supaw\Documents\populi-planner
-   ```
-2. Double-click **`index.html`** to open it in Google Chrome, Microsoft Edge, Firefox, or Safari.
-3. No build tools, npm, or servers required!
+- **Quick local browse**: serve the folder over HTTP (`npx serve .` or `firebase serve`) and open `http://localhost:5000` (required for Service Worker, `version.json`, and Google Sign-In; basic offline-local mode also works on `file://` except Google Sign-In and `version.json`).
+- **Checks & tests (Node.js required, zero npm dependencies)**:
+  - `npm run check` — runs `scripts/check-globals.mjs` to scan all classic scripts for duplicate top-level globals.
+  - `npm run smoke` — runs `scripts/smoke-test.mjs` in headless Chrome via CDP.
+  - `npm run release` — checks Git status/branch sync, runs `check` + `smoke`, generates `version.json` / `sw-version.js`, deploys Firebase Hosting, and verifies live `version.json` matches `HEAD`.
 
 ---
 
 ## ✨ Features & Architecture
 
-### 1. Sticky Top Bar & Three Navigation Tabs
-- **Sticky & Compact**: Fixed at the top (`height: 56px`), keeping navigation accessible while scrolling.
-- **Persistent Tabs**: Real `<button role="tab">` elements for **Planner**, **Schedule**, and **Courses**. The active tab persists across all additions, edits, deletions, and page redraws.
+### 1. Sticky Top Bar & Five Navigation Tabs
+- **Sticky & Compact**: Fixed at the top, keeping navigation accessible while scrolling (and responsive down to 375px mobile).
+- **Persistent Tabs**: Real `<button role="tab">` elements for **Planner**, **Schedule**, **Courses**, **Archive**, and **Guide**, with an animated underline indicator (`motion.js`).
 - **Contextual Top Action Button**:
-  - On the **Planner** tab: displays `+ Add assignment`.
+  - On the **Planner** / **Archive** / **Guide** tabs: displays `+ Add assignment`.
   - On the **Schedule** tab: displays `+ Add class`.
   - On the **Courses** tab: displays `+ Add course`.
-  - Uses high-contrast primary button styling (`--primary` background, `--on-primary` `#1a1720` dark text, `--primary-hover` on hover, visible keyboard focus).
+- **14 Themes (`themes.js`)**: Monkeytype-style searchable theme palette modal with live preview, `localStorage` persistence (`populi_theme`), status-bar tinting, and high-contrast course colors on dark themes.
+- **XP & Level Progression (`game.js`)**: +10 XP per completed assignment (including archived completed items) due on or after the configurable anti-farming start date (`2026-10-01` by default). Toggleable visibility and start date in Guide → Settings.
+- **Installable PWA (`manifest.webmanifest`, `sw.js`, `pwa.js`)**: Network-first service worker for HTML/CSS/JS (never caches Firebase/Firestore/Auth endpoints), offline fallback page, and update-available toast.
+- **Welcome Popup, Import Guide & Settings/Privacy (`welcome.js`, `guide.js`)**: Interactive 6-step Populi `.ics` import walkthrough (with obscured placeholder subscribe box), collapsible Settings and Privacy & Data panels, signed-out local-data safety warning banner (`essentials.js`), sanitized global error ring buffer, and Report an Issue dialog (`report.js`).
 
 ### 2. Courses Tab (Stage 2)
 - **Alphabetical Course Grid**: Courses are displayed as clean cards sorted alphabetically by course code (case-insensitive).
@@ -508,44 +510,29 @@ Import calendar files (`.ics`) exported from Populi to automatically populate yo
 2. Select your preferred database location (e.g. `nam5` or `us-central1`).
 3. Start in **Production mode** (security rules will be deployed from `firestore.rules`).
 
-### 3. Add Web App Credentials to `firebase.js`
+### 3. Add Web App Credentials to `firebase-config.js`
 1. Go to **Project Settings** (gear icon) -> **General** -> scroll down to **Your apps**.
-2. Click the **Web** icon (`</>`) or select your existing web app.
-3. Copy the `firebaseConfig` object and paste it into `firebase.js`:
-   ```javascript
-   export const firebaseConfig = {
-     apiKey: "AIzaSy...",
-     authDomain: "populiplanner.firebaseapp.com",
-     projectId: "populiplanner",
-     storageBucket: "populiplanner.firebasestorage.app",
-     messagingSenderId: "123456789...",
-     appId: "1:123456789:web:..."
-   };
-   ```
+2. Copy the `firebaseConfig` object into `firebase-config.js` (keeping public web client identifiers only — never commit private service account keys).
 
-### 4. Deploy Hosting & Firestore Security Rules
-Run the following Firebase CLI command in your terminal:
+> **iOS Standalone Sign-In Note (`authDomain`)**: `firebase-config.js` currently uses `"populiplanner.firebaseapp.com"`. Because mobile standalone PWA sign-in uses redirect authentication (`signInWithRedirect`), cross-origin third-party storage partitioning in Safari may affect redirect sign-in on some iOS versions unless `/__/auth/` hosting proxy or a matching hosting `authDomain` is configured. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [TESTING.md](TESTING.md).
+
+### 4. Verify & Release
+Use the release script instead of raw `firebase deploy` so version metadata stays in sync with Git:
 ```bash
-firebase deploy --only hosting,firestore:rules
+npm run check     # Scan for duplicate top-level script declarations
+npm run smoke     # Run real-browser headless Chrome smoke tests
+npm run release   # Check Git sync, run check + smoke, write version.json & sw-version.js, deploy hosting, verify live version.json
+```
+To also deploy Firestore security rules (when `firestore.rules` changed):
+```bash
+node scripts/release.mjs --with-rules
 ```
 
 ---
 
-## 🌿 Git Version Control Commands
-
-*(Note: These commands are for your reference to run manually in your terminal. Do not run via automated agents.)*
-
-```bash
-# 1. Navigate to the project folder
-cd "C:\Users\supaw\Documents\populi-planner"
-
-# 2. Check changed and untracked files
-git status
-
-# 3. Stage all modified files
-git add firebase.json firestore.rules firebase.js auth.js storage.js index.html styles.css README.md
-
-# 4. Commit your changes
-git commit -m "Add Google Sign-In and per-user Cloud Firestore storage"
-```
+## 📚 Additional Documentation
+- [TESTING.md](TESTING.md) — Automated checks and manual desktop/mobile release checklist.
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — Known limitations and browser/Firebase caveats.
+- [FUTURE_WORK.md](FUTURE_WORK.md) — Deliberately deferred post-freeze roadmap ideas.
+- [CHANGELOG.md](CHANGELOG.md) — Release and stage history.
 
